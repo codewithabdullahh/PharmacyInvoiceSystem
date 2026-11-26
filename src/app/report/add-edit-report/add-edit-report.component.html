@@ -5,19 +5,19 @@
         Customer
       </div>
       <div class="card-body">
-        <form [formGroup]="customerForm" onsubmit="save()">
+        <form [formGroup]="customerForm" (ngSubmit)="save()">
           <div class="row">
             <div class="col-lg-4">
-              <div class=" mb-3">
-                <label for="Name">Customer Code<span class="text-danger">*</span></label>
+              <div class="mb-3">
+                <label for="customerId">Customer Code<span class="text-danger">*</span></label>
                 <ng-select [items]="customerResponse"
                            bindLabel="customerCode"
                            bindValue="customerId"
                            [formControlName]="'customerId'"
                            placeholder="Please select"
-                           clearable="false"
+                           [clearable]="false"
                            (change)="onChangeCustomer($event)"
-                           [ngClass]="{'is-invalid': submitted &&  customerForm.controls['customerId'].errors}">
+                           [ngClass]="{'is-invalid': submitted && customerForm.controls['customerId'].errors}">
                 </ng-select>
                 <div *ngIf="submitted && !customerForm.controls['customerId'].valid" class="invalid-feedback">
                   <span *ngIf="customerForm.controls['customerId'].hasError('required')" class="text-danger">
@@ -27,9 +27,9 @@
               </div>
             </div>
             <div class="col-lg-4 mb-2">
-              <label for="Name">Customer Name <span class="text-danger" style="font-weight: 800;">*</span></label>
-              <input type="text" class="form-control" id="validationCustom01" placeholder="Enter Customer Name" formControlName="customerName"
-                     [ngClass]="{ 'is-invalid': submitted &&  customerForm.controls['customerName'].errors}">
+              <label for="customerName">Customer Name <span class="text-danger" style="font-weight: 800;">*</span></label>
+              <input type="text" class="form-control" id="customerName" placeholder="Enter Customer Name" formControlName="customerName"
+                     [ngClass]="{ 'is-invalid': submitted && customerForm.controls['customerName'].errors}">
               <div *ngIf="submitted && !customerForm.controls['customerName'].valid" class="invalid-feedback">
                 <span *ngIf="customerForm.controls['customerName'].hasError('required')"
                       class="text-danger">
@@ -46,13 +46,13 @@
               </div>
             </div>
             <div class="col-lg-4 mb-2">
-              <label for="Name">Customer Address <span class="text-danger" style="font-weight: 800;">*</span></label>
-              <input type="text" class="form-control" id="validationCustom01" placeholder="Enter Customer Name" formControlName="customerAddress"
-                     [ngClass]="{ 'is-invalid': submitted &&  customerForm.controls['customerAddress'].errors}">
+              <label for="customerAddress">Customer Address <span class="text-danger" style="font-weight: 800;">*</span></label>
+              <input type="text" class="form-control" id="customerAddress" placeholder="Enter Customer Address" formControlName="customerAddress"
+                     [ngClass]="{ 'is-invalid': submitted && customerForm.controls['customerAddress'].errors}">
               <div *ngIf="submitted && !customerForm.controls['customerAddress'].valid" class="invalid-feedback">
                 <span *ngIf="customerForm.controls['customerAddress'].hasError('required')"
                       class="text-danger">
-                  Please enter name.
+                  Please enter address.
                 </span>
                 <span *ngIf="customerForm.controls['customerAddress'].hasError('maxlength')"
                       class="text-danger">
@@ -60,7 +60,7 @@
                 </span>
                 <span *ngIf="customerForm.controls['customerAddress'].hasError('pattern')"
                       class="text-danger">
-                  Invalid name.
+                  Invalid address.
                 </span>
               </div>
             </div>
@@ -69,6 +69,7 @@
       </div>
     </div>
   </div>
+
   <div class="col-12">
     <div class="card">
       <div class="card-header bg-navy text-white">
@@ -78,9 +79,9 @@
         <form [formGroup]="productForm" (ngSubmit)="productSubmit()">
           <div class="row">
             <div class="col-md-3 mb-2">
-              <label for="Name">Quantity <span class="text-danger" style="font-weight: 800;">*</span></label>
-              <input type="number" #firstInput class="form-control" id="validationCustom01" placeholder="Enter Quantity" formControlName="quantity"
-                     [ngClass]="{ 'is-invalid': productSubmitted &&  productForm.controls['quantity'].errors}">
+              <label for="quantity">Quantity <span class="text-danger" style="font-weight: 800;">*</span></label>
+              <input type="number" #firstInput class="form-control" id="quantity" placeholder="Enter Quantity" formControlName="quantity"
+                     [ngClass]="{ 'is-invalid': productSubmitted && productForm.controls['quantity'].errors}">
               <div *ngIf="productSubmitted && !productForm.controls['quantity'].valid" class="invalid-feedback">
                 <span *ngIf="productForm.controls['quantity'].hasError('required')"
                       class="text-danger">
@@ -88,21 +89,22 @@
                 </span>
                 <span *ngIf="productForm.controls['quantity'].hasError('min')"
                       class="text-danger">
-                  Minimun Value is 1.
+                  Minimum Value is 1.
                 </span>
               </div>
             </div>
+
             <div class="col-lg-3">
-              <div class=" mb-3">
-                <label for="Name">Company Name<span class="text-danger">*</span></label>
+              <div class="mb-3">
+                <label for="companyId">Company Name<span class="text-danger">*</span></label>
                 <ng-select [items]="companyResponse"
                            bindLabel="companyName"
                            bindValue="companyId"
                            [formControlName]="'companyId'"
                            placeholder="Please select"
-                           clearable="false"
+                           [clearable]="false"
                            (change)="onChangeCompany($event)"
-                           [ngClass]="{'is-invalid': productSubmitted &&  productForm.controls['companyId'].errors}">
+                           [ngClass]="{'is-invalid': productSubmitted && productForm.controls['companyId'].errors}">
                 </ng-select>
                 <div *ngIf="productSubmitted && !productForm.controls['companyId'].valid" class="invalid-feedback">
                   <span *ngIf="productForm.controls['companyId'].hasError('required')" class="text-danger">
@@ -111,29 +113,42 @@
                 </div>
               </div>
             </div>
+
+            <!-- PRODUCT NAME TRIGGER FOR LEFT CANVAS -->
             <div class="col-lg-3">
-              <div class=" mb-3">
-                <label for="Name">Product Name<span class="text-danger">*</span></label>
-                <ng-select [items]="productDdlResponse"
-                           bindLabel="productNamePack"
-                           bindValue="productId"
-                           [formControlName]="'productId'"
-                           placeholder="Please select"
-                           clearable="false"
-                           (change)="onChangeProduct($event)"
-                           [ngClass]="{'is-invalid': productSubmitted &&  productForm.controls['productId'].errors}">
-                </ng-select>
-                <div *ngIf="productSubmitted && !productForm.controls['productId'].valid" class="invalid-feedback">
+              <div class="mb-3">
+                <label for="productNameTrigger">Product Name<span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="text"
+                         id="productNameTrigger"
+                         class="form-control bg-white"
+                         placeholder="Click or type to select product..."
+                         [value]="isProductCanvasOpen ? productSearchText : selectedProductDisplay"
+                         (click)="openProductCanvas(false)"
+                         (focus)="openProductCanvas(false)"
+                         (input)="onProductInputType($event)"
+                         (keydown)="onProductKeyDown($event)"
+                         [ngClass]="{'is-invalid': productSubmitted && productForm.controls['productId'].errors}">
+                  <button type="button"
+                          class="btn btn-outline-secondary"
+                          tabindex="-1"
+                          (click)="openProductCanvas(false)">
+                    <i class="ri-search-line"></i>
+                  </button>
+                </div>
+                <div *ngIf="productSubmitted && !productForm.controls['productId'].valid" class="invalid-feedback d-block">
                   <span *ngIf="productForm.controls['productId'].hasError('required')" class="text-danger">
                     Please select Product Name.
                   </span>
                 </div>
               </div>
             </div>
+
+            <!-- NEXT FIELD FOCUSED AUTOMATICALLY AFTER PRODUCT SELECTION -->
             <div class="col-md-3 mb-2">
-              <label for="Name">Retail Prize <span class="text-danger" style="font-weight: 800;">*</span></label>
-              <input type="number" class="form-control" id="validationCustom01" placeholder="Enter Retail Prize" formControlName="retailPrize"
-                     [ngClass]="{ 'is-invalid': productSubmitted &&  productForm.controls['retailPrize'].errors}">
+              <label for="retailPrize">Retail Prize <span class="text-danger" style="font-weight: 800;">*</span></label>
+              <input type="number" #nextFieldAfterProduct class="form-control" id="retailPrize" placeholder="Enter Retail Prize" formControlName="retailPrize"
+                     [ngClass]="{ 'is-invalid': productSubmitted && productForm.controls['retailPrize'].errors}">
               <div *ngIf="productSubmitted && !productForm.controls['retailPrize'].valid" class="invalid-feedback">
                 <span *ngIf="productForm.controls['retailPrize'].hasError('required')"
                       class="text-danger">
@@ -141,25 +156,27 @@
                 </span>
               </div>
             </div>
+
             <div class="col-md-3 mb-2">
-              <label for="Name"> Purchase Prize <span class="text-danger" style="font-weight: 800;">*</span></label>
-              <input type="text" class="form-control" id="validationCustom01" placeholder="Enter Purchase Prize" formControlName="purchasePrize"
-                     [ngClass]="{ 'is-invalid': productSubmitted &&  productForm.controls['purchasePrize'].errors}">
+              <label for="purchasePrize">Purchase Prize <span class="text-danger" style="font-weight: 800;">*</span></label>
+              <input type="number" class="form-control" id="purchasePrize" placeholder="Enter Purchase Prize" formControlName="purchasePrize"
+                     [ngClass]="{ 'is-invalid': productSubmitted && productForm.controls['purchasePrize'].errors}">
               <div *ngIf="productSubmitted && !productForm.controls['purchasePrize'].valid" class="invalid-feedback">
                 <span *ngIf="productForm.controls['purchasePrize'].hasError('required')"
                       class="text-danger">
                   Please Enter Purchase Prize.
-                </span>>
+                </span>
                 <span *ngIf="productForm.controls['purchasePrize'].hasError('pattern')"
                       class="text-danger">
                   Invalid Purchase Prize.
                 </span>
               </div>
             </div>
+
             <div class="col-md-3 mb-2">
-              <label for="Name">Pack <span class="text-danger" style="font-weight: 800;">*</span></label>
-              <input type="text" class="form-control" id="validationCustom01" placeholder="Enter Pack " formControlName="pack"
-                     [ngClass]="{ 'is-invalid': productSubmitted &&  productForm.controls['pack'].errors}">
+              <label for="pack">Pack <span class="text-danger" style="font-weight: 800;">*</span></label>
+              <input type="text" class="form-control" id="pack" placeholder="Enter Pack" formControlName="pack"
+                     [ngClass]="{ 'is-invalid': productSubmitted && productForm.controls['pack'].errors}">
               <div *ngIf="productSubmitted && !productForm.controls['pack'].valid" class="invalid-feedback">
                 <span *ngIf="productForm.controls['pack'].hasError('required')"
                       class="text-danger">
@@ -175,10 +192,11 @@
                 </span>
               </div>
             </div>
+
             <div class="col-md-3 mb-2">
-              <label for="Name"> Retail/Net <span class="text-danger" style="font-weight: 800;">*</span></label>
-              <input type="number" class="form-control" id="validationCustom01" placeholder="Enter Retail Net" formControlName="retail_Net"
-                     [ngClass]="{ 'is-invalid': productSubmitted &&  productForm.controls['retail_Net'].errors}">
+              <label for="retail_Net">Retail/Net <span class="text-danger" style="font-weight: 800;">*</span></label>
+              <input type="number" class="form-control" id="retail_Net" placeholder="Enter Retail Net" formControlName="retail_Net"
+                     [ngClass]="{ 'is-invalid': productSubmitted && productForm.controls['retail_Net'].errors}">
               <div *ngIf="productSubmitted && !productForm.controls['retail_Net'].valid" class="invalid-feedback">
                 <span *ngIf="productForm.controls['retail_Net'].hasError('required')"
                       class="text-danger">
@@ -190,10 +208,11 @@
                 </span>
               </div>
             </div>
+
             <div class="col-md-3 mb-2">
-              <label for="Name"> Discount <span class="text-danger" style="font-weight: 800;">*</span></label>
-              <input type="number" class="form-control" id="validationCustom01" placeholder="Enter Discount" formControlName="discount"
-                     [ngClass]="{ 'is-invalid': productSubmitted &&  productForm.controls['discount'].errors}">
+              <label for="discount">Discount <span class="text-danger" style="font-weight: 800;">*</span></label>
+              <input type="number" class="form-control" id="discount" placeholder="Enter Discount" formControlName="discount"
+                     [ngClass]="{ 'is-invalid': productSubmitted && productForm.controls['discount'].errors}">
               <div *ngIf="productSubmitted && !productForm.controls['discount'].valid" class="invalid-feedback">
                 <span *ngIf="productForm.controls['discount'].hasError('required')"
                       class="text-danger">
@@ -213,10 +232,11 @@
                 </span>
               </div>
             </div>
+
             <div class="col-md-3 mb-2">
-              <label for="Name"> Bonus </label>
-              <input type="number" class="form-control" id="validationCustom01" placeholder="Enter Bounus" formControlName="bonus"
-                     [ngClass]="{ 'is-invalid': productSubmitted &&  productForm.controls['bonus'].errors}">
+              <label for="bonus">Bonus</label>
+              <input type="number" class="form-control" id="bonus" placeholder="Enter Bonus" formControlName="bonus"
+                     [ngClass]="{ 'is-invalid': productSubmitted && productForm.controls['bonus'].errors}">
               <div *ngIf="productSubmitted && !productForm.controls['bonus'].valid" class="invalid-feedback">
                 <span *ngIf="productForm.controls['bonus'].hasError('required')"
                       class="text-danger">
@@ -224,6 +244,7 @@
                 </span>
               </div>
             </div>
+
             <div class="col-md-2 mt-4">
               <button type="submit" class="btn btn-success waves-effect waves-light me-4">
                 <div class="cur-p">
@@ -237,8 +258,9 @@
       </div>
     </div>
   </div>
-  <div class="table-responsive table-responsive mt-4">
-    <table class="table table-bordered table-th-ptb table-td-ptb table-striped mb-0 ">
+
+  <div class="table-responsive mt-4">
+    <table class="table table-bordered table-th-ptb table-td-ptb table-striped mb-0">
       <thead class="table bg-table-head text-center">
         <tr>
           <th>Quantity</th>
@@ -255,7 +277,7 @@
       </thead>
       <tbody>
         <tr *ngIf="productSave.length==0" [class.text-danger]="productSave.length==0">
-          <td colspan="12" class="text-center">No producdt added yet.</td>
+          <td colspan="12" class="text-center">No product added yet.</td>
         </tr>
         <tr *ngFor="let pro of productSave;let i=index;">
           <td class="text-center">
@@ -298,18 +320,74 @@
     </table>
   </div>
 </div>
+
 <div class="row mb-3 mt-2">
-<div class="col-md-12 mb-1">
-  <button type="submit" class="btn btn-success waves-effect waves-light float-end" (click)="save()" [disabled]="isSubmitting">
-    <div *ngIf="!isSubmitting">
-      <i class="ri-save-3-line align-middle me-2"></i>
-      <span class="align-middle">Submit </span>
-    </div>
-    <div *ngIf="isSubmitting" role="status">
-      <span class="align-middle">Processing...</span>
-      <span class="spinner-border ms-1"></span>
-    </div>
-  </button>
-  <!--<button class="btn btn-secondary waves-effect" type="reset" (click)="clear()">Clear</button>-->
+  <div class="col-md-12 mb-1">
+    <button type="submit" class="btn btn-success waves-effect waves-light float-end" (click)="save()" [disabled]="isSubmitting">
+      <div *ngIf="!isSubmitting">
+        <i class="ri-save-3-line align-middle me-2"></i>
+        <span class="align-middle">Submit</span>
+      </div>
+      <div *ngIf="isSubmitting" role="status">
+        <span class="align-middle">Processing...</span>
+        <span class="spinner-border ms-1"></span>
+      </div>
+    </button>
+  </div>
 </div>
+
+<!-- LEFT OFFCANVAS FOR PRODUCT SELECTION -->
+<div class="offcanvas-backdrop fade show" *ngIf="isProductCanvasOpen" (click)="closeProductCanvas()"></div>
+
+<div class="offcanvas offcanvas-start product-select-canvas"
+     [class.show]="isProductCanvasOpen"
+     [style.visibility]="isProductCanvasOpen ? 'visible' : 'hidden'"
+     tabindex="-1">
+  <div class="offcanvas-header bg-navy text-white py-3">
+    <h5 class="offcanvas-title mb-0">Select Product</h5>
+    <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="closeProductCanvas()"></button>
+  </div>
+
+  <div class="offcanvas-body d-flex flex-column p-0">
+    <!-- Search bar at top of canvas -->
+    <div class="p-3 border-bottom bg-light">
+      <input type="text"
+             #productSearchInput
+             class="form-control"
+             placeholder="Search product name or pack..."
+             [(ngModel)]="productSearchText"
+             (ngModelChange)="onProductSearchChange()"
+             (keydown)="onProductKeyDown($event)">
+    </div>
+
+    <!-- Full-height scrollable product list -->
+    <div class="list-group list-group-flush flex-grow-1 overflow-auto">
+      <button type="button"
+              #productItemBtn
+              *ngFor="let item of filteredProducts; let idx = index"
+              class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3"
+              [class.active]="idx === highlightedProductIndex"
+              (mouseenter)="highlightedProductIndex = idx"
+              (click)="selectProductFromCanvas(item)">
+        <div>
+          <div class="fw-semibold">{{ item.productName }}</div>
+          <small [class.text-white-50]="idx === highlightedProductIndex"
+                 [class.text-muted]="idx !== highlightedProductIndex">
+            Pack: {{ item.pack }}
+          </small>
+        </div>
+        <div class="text-end">
+          <div class="fw-bold">Net: {{ item.retail_Net }}</div>
+          <small [class.text-white-50]="idx === highlightedProductIndex"
+                 [class.text-muted]="idx !== highlightedProductIndex">
+            Retail: {{ item.retailPrize }}
+          </small>
+        </div>
+      </button>
+
+      <div *ngIf="filteredProducts.length === 0" class="text-center text-muted py-5">
+        No matching products found.
+      </div>
+    </div>
+  </div>
 </div>

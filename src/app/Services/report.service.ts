@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { ApiService } from './api.service';
 import { Observable } from 'rxjs';
 import { HttpParams } from '@angular/common/http';
+import { ProfitReportItem } from '../Model/report';
 
 @Injectable({
   providedIn: 'root'
@@ -41,5 +42,28 @@ export class ReportService {
   }
   getReportData(reportId: string | null, customerId: string | null): Observable<any> {
     return this.apiService.get(`Product/getReportData/${reportId}/${customerId}`);
+  }
+  getReportDataWithIssueDate(issueDate: string): Observable<any> {
+    return this.apiService.get(`Product/getReportsByIssueDate/${issueDate}`);
+  }
+  getProfitReport(filters: any): Observable<ProfitReportItem[]> {
+    return this.apiService.post(`Report/GetProfitReport`, filters);
+  }
+  searchProfitMargin(
+    pageNumber: number,
+    pageSize: number,
+    fromDate: string,
+    toDate: string
+  ): Observable<any[]> {
+    const params = new HttpParams()
+      .set('PageNumber', pageNumber.toString())
+      .set('PageSize', pageSize.toString())
+      .set('FromDate', fromDate || '')
+      .set('ToDate', toDate || '');
+
+    return this.apiService.partiallyGet(
+      `Product/searchProfitMargin`,
+      params 
+    );
   }
 }

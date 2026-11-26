@@ -1,58 +1,187 @@
-<div id="contentToDownload" class="row">
-  <div class="col-lg-12">
-    <div class="header mt-4">
-      <h1 class="text-center">S.A TRADERS</h1>
-      <p class="mb-1">WHOLESALLER OF HERBAL MEDICINE</p>
-      <p>Mobile No: 03354651405</p>
-    </div>
-    <div class="customer">
-      <div class="customer1">
-        <p class="mb-1">Customer Code: <span> {{reportDataRespone[0].customerCode}} </span></p>
-        <p class="mb-1">Customer Name: <span> {{reportDataRespone[0].customerName}}</span></p>
-        <p class="mb-1">Address:  <span>{{reportDataRespone[0].customerAddress}}</span></p>
-      </div>
-      <div class="customer2">
-        <p class="mb-1">Date: <span> {{reportDataRespone[0].createdOn | date: 'dd/MM/yyyy'}}</span></p>
-        <p class="mb-1">Prepared By: <span> Azeem </span></p>
-      </div>
-    </div>
-    <div class="product m-3">
-      <div class="table-responsive table-responsive mt-4">
-        <table class="table table-bordered table-th-ptb table-td-ptb table-striped mb-0 ">
-          <thead class="table bg-table-head text-center">
-            <tr>
-              <th>Qty</th>
-              <th>Bonus</th>
-              <th>Company Name</th>
-              <th>Product Name</th>
-              <th>Pack</th>
-              <th>Retail</th>
-              <th>Retail/Net</th>
-              <th>Discount</th>
-              <th>Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let report of reportDataRespone">
-              <td>{{report.quantity}}</td>
-              <td>{{report.bonus}}</td>
-              <td>{{report.companyName}}</td>
-              <td>{{report.productName}}</td>
-              <td>{{report.pack}}</td>
-              <td>{{report.retailPrize}}</td>
-              <td>{{report.retail_Net}}</td>
-              <td>{{report.discount}}</td>
-              <td>{{report.amount}}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="col-lg-12 mt-2">
-        <p class="float-end text-primary" style="margin-right: 80px; font-weight: bolder">Total Price:  {{reportDataRespone[0].totalPrice}}</p>
-      </div>
-    </div>
+<!-- TOP ACTION BAR (Hidden during Print) -->
+<div class="action-toolbar no-print d-flex justify-content-between align-items-center mb-3">
+  <button type="button" class="btn btn-outline-secondary btn-sm px-3" routerLink="/main/searchBill">
+    <i class="ri-arrow-left-line align-middle me-1"></i> Back to Bills
+  </button>
+
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-primary btn-sm px-3" (click)="downloadPDF()" [disabled]="isDownloading">
+      <i class="ri-file-pdf-line align-middle me-1"></i>
+      {{ isDownloading ? 'Generating PDF...' : 'Download PDF' }}
+    </button>
+    <button type="button" class="btn btn-success btn-sm px-4" (click)="printContent()">
+      <i class="ri-printer-line align-middle me-1"></i> Print Invoice
+    </button>
   </div>
 </div>
-<button class="btn btn-sm btn-success ms-2" routerLink="/main/searchBill">Back</button>
-<button (click)="downloadPDF()" class="btn btn-success btn-sm me-2 ms-2">Download PDF</button>
-<button (click)="printContent()" class="btn btn-success btn-sm">Print</button>
+
+<!-- A4 INVOICE SHEET -->
+<div class="invoice-wrapper">
+  <div id="contentToDownload" class="a4-page" *ngIf="reportDataRespone.length > 0">
+
+    <!-- OUTER PRINT LAYOUT TABLE: Repeats top & bottom 10mm margin on Page 1, 2, 3... -->
+    <table class="print-page-layout-table">
+      <thead class="print-page-spacer">
+        <tr>
+          <td><div class="page-top-spacer"></div></td>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td class="print-page-content-cell">
+
+            <!-- COMPANY HEADER -->
+            <div class="invoice-header">
+              <div class="company-brand">
+                <h1 class="company-title">S.A TRADERS</h1>
+                <p class="company-subtitle">WHOLESALER OF HERBAL MEDICINE</p>
+              </div>
+              <div class="invoice-meta-box">
+                <div class="invoice-badge">SALES INVOICE</div>
+                <div class="meta-line">
+                  <span class="meta-label">Mobile No:</span>
+                  <span class="meta-value">0335-4651405</span>
+                </div>
+                <div class="meta-line">
+                  <span class="meta-label">Date:</span>
+                  <span class="meta-value">{{ reportDataRespone[0]?.createdOn | date: 'dd/MM/yyyy' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="header-divider"></div>
+
+            <!-- CUSTOMER & BILL DETAILS -->
+            <div class="billing-info-grid">
+              <div class="bill-to-card">
+                <div class="section-label">BILL TO</div>
+                <table class="info-table">
+                  <tr>
+                    <td class="info-key">Customer Code:</td>
+                    <td class="info-val fw-bold">{{ reportDataRespone[0]?.customerCode }}</td>
+                  </tr>
+                  <tr>
+                    <td class="info-key">Customer Name:</td>
+                    <td class="info-val fw-bold">{{ reportDataRespone[0]?.customerName }}</td>
+                  </tr>
+                  <tr>
+                    <td class="info-key">Address:</td>
+                    <td class="info-val">{{ reportDataRespone[0]?.customerAddress }}</td>
+                  </tr>
+                </table>
+              </div>
+
+              <div class="invoice-details-card">
+                <div class="section-label">INVOICE DETAILS</div>
+                <table class="info-table">
+                  <tr>
+                    <td class="info-key">Invoice Date:</td>
+                    <td class="info-val fw-bold">{{ reportDataRespone[0]?.createdOn | date: 'dd/MM/yyyy' }}</td>
+                  </tr>
+                  <tr>
+                    <td class="info-key">Prepared By:</td>
+                    <td class="info-val">Azeem</td>
+                  </tr>
+                  <tr>
+                    <td class="info-key">Total Items:</td>
+                    <td class="info-val">{{ reportDataRespone.length }}</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <!-- PRODUCTS TABLE (Auto-paginates across A4 pages with repeating header) -->
+            <div class="items-section">
+              <table class="invoice-table">
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width: 36px;">#</th>
+                    <th class="text-start">Company</th>
+                    <th class="text-start">Product Name</th>
+                    <th class="text-center">Pack</th>
+                    <th class="text-center">Qty</th>
+                    <th class="text-center">Bonus</th>
+                    <th class="text-end">Retail</th>
+                    <th class="text-end">Retail/Net</th>
+                    <th class="text-center">Disc %</th>
+                    <th class="text-end">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let report of reportDataRespone; let i = index">
+                    <td class="text-center text-muted">{{ i + 1 }}</td>
+                    <td class="text-start">{{ report.companyName }}</td>
+                    <td class="text-start fw-semibold">{{ report.productName }}</td>
+                    <td class="text-center">{{ report.pack }}</td>
+                    <td class="text-center fw-bold">{{ report.quantity }}</td>
+                    <td class="text-center">{{ report.bonus || '-' }}</td>
+                    <td class="text-end">{{ report.retailPrize | number:'1.2-2' }}</td>
+                    <td class="text-end">{{ report.retail_Net | number:'1.2-2' }}</td>
+                    <td class="text-center">{{ report.discount }}%</td>
+                    <td class="text-end fw-bold">{{ report.amount | number:'1.2-2' }}</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="table-summary-row">
+                    <td colspan="4" class="text-end fw-bold">Total Units:</td>
+                    <td class="text-center fw-bold">{{ totalQuantity }}</td>
+                    <td class="text-center fw-bold">{{ totalBonus || '-' }}</td>
+                    <td colspan="3" class="text-end fw-bold">Sub Total:</td>
+                    <td class="text-end fw-bold">{{ grandTotal | number:'1.2-2' }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <!-- GRAND TOTAL & TERMS -->
+            <div class="invoice-bottom-section">
+              <div class="terms-box">
+                <div class="terms-title">Terms & Notes:</div>
+                <ul class="terms-list">
+                  <li>Goods once sold will not be taken back or exchanged without prior approval.</li>
+                  <li>Please check stock, batch, and expiry at the time of delivery.</li>
+                </ul>
+              </div>
+
+              <div class="totals-box">
+                <div class="total-row">
+                  <span>Total Items:</span>
+                  <span>{{ reportDataRespone.length }}</span>
+                </div>
+                <div class="total-row">
+                  <span>Total Qty / Bonus:</span>
+                  <span>{{ totalQuantity }} + {{ totalBonus }}</span>
+                </div>
+                <div class="total-row grand-total-row">
+                  <span>Grand Total (PKR):</span>
+                  <span>{{ grandTotal | number:'1.2-2' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- SIGNATURE FOOTER -->
+            <div class="signature-section">
+              <div class="sig-box">
+                <div class="sig-line"></div>
+                <div class="sig-label">Customer Signature & Stamp</div>
+              </div>
+              <div class="sig-box">
+                <div class="sig-line"></div>
+                <div class="sig-label">Authorized Signature (S.A Traders)</div>
+              </div>
+            </div>
+
+          </td>
+        </tr>
+      </tbody>
+
+      <tfoot class="print-page-spacer">
+        <tr>
+          <td><div class="page-bottom-spacer"></div></td>
+        </tr>
+      </tfoot>
+    </table>
+
+  </div>
+</div>

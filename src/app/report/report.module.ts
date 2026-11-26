@@ -9,6 +9,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { SetupSearchPipe } from './setup-search.pipe';
+import { ProfitReportComponent } from './profit-report/profit-report.component';
 
 
 @NgModule({
@@ -17,6 +18,7 @@ import { SetupSearchPipe } from './setup-search.pipe';
     AddEditReportComponent,
     ViewReportComponent,
     SetupSearchPipe,
+    ProfitReportComponent,
   ],
   imports: [
     CommonModule,

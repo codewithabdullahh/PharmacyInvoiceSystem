@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ProductService } from '../../Services/product.service';
 import { ValidationPatterns } from '../../Model/ValidationPatters';
@@ -18,6 +18,10 @@ export class AddEditReportComponent {
   isBSNEnable: boolean = false;
   isSubmitting: boolean = false;
   isUpdate: boolean = false;
+  isProductCanvasOpen: boolean = false;
+  productSearchText: string = '';
+  highlightedProductIndex: number = 0;
+
   propertytxt: any = "Add New Property";
   productBtn: any = "Add Product";
   submitted = false;
@@ -32,16 +36,22 @@ export class AddEditReportComponent {
   productDdlResponse: Product[] = [];
   productSave: any[] = [];
 
+  private skipNextFocusOpen: boolean = false;
+
   @ViewChild('firstInput') firstInput!: ElementRef;
-  constructor(private formBuilder: FormBuilder,
+  @ViewChild('nextFieldAfterProduct') nextFieldAfterProduct!: ElementRef;
+  @ViewChild('productSearchInput') productSearchInput!: ElementRef;
+  @ViewChildren('productItemBtn') productItemButtons!: QueryList<ElementRef>;
+
+  constructor(
+    private formBuilder: FormBuilder,
     private productService: ProductService,
     private storageService: StorageService,
     private notificationService: NotificationService,
     private reportService: ReportService,
     private router: Router,
-    private route: ActivatedRoute,) {
-      
-  }
+    private route: ActivatedRoute
+  ) { }
 
   ngOnInit() {
     this.customerForm = this.formBuilder.group({
@@ -51,11 +61,12 @@ export class AddEditReportComponent {
       customerName: new FormControl('', Validators.compose([Validators.maxLength(100), Validators.required, Validators.pattern(ValidationPatterns.string)])),
       customerAddress: new FormControl('', Validators.compose([Validators.maxLength(250), Validators.required, Validators.pattern(ValidationPatterns.string)])),
     });
+
     this.productForm = this.formBuilder.group({
       index: new FormControl(null),
       reportDataId: new FormControl(''),
-      companyId: new FormControl([], Validators.required),
-      productId: new FormControl([], Validators.required),
+      companyId: new FormControl(null, Validators.required),
+      productId: new FormControl(null, Validators.required),
       quantity: new FormControl('', Validators.compose([Validators.required, Validators.min(1)])),
       retailPrize: new FormControl('', Validators.compose([Validators.required])),
       purchasePrize: new FormControl('', Validators.compose([Validators.required])),
@@ -66,12 +77,12 @@ export class AddEditReportComponent {
       profit: new FormControl(0),
       bonus: new FormControl(null),
     });
-    this.route.paramMap.subscribe(params => {
-      debugger;
-      var reportId = params.get('reportId');
-      var customerId = params.get('customerId');
 
-      if (reportId != '') {
+    this.route.paramMap.subscribe(params => {
+      const reportId = params.get('reportId');
+      const customerId = params.get('customerId');
+
+      if (reportId && reportId !== '') {
         this.reportService.getEditReportData(reportId, customerId).subscribe({
           next: (data: any) => {
             this.productSave = data.reportData;
@@ -92,10 +103,141 @@ export class AddEditReportComponent {
         });
       }
     });
+
     this.getAllCustomer();
     this.getAllCompany();
     this.getAllProducts();
   }
+
+  private round2(num: number): number {
+    return Math.round((num + Number.EPSILON) * 100) / 100;
+  }
+
+  get filteredProducts(): Product[] {
+    if (!this.productSearchText.trim()) {
+      return this.productDdlResponse;
+    }
+    const term = this.productSearchText.toLowerCase();
+    return this.productDdlResponse.filter(item =>
+      (item.productNamePack || item.productName || '').toLowerCase().includes(term)
+    );
+  }
+
+  get selectedProductDisplay(): string {
+    const selectedId = this.productForm.controls['productId'].value;
+    if (!selectedId) return '';
+    const found = this.productResponse.find(p => p.productId == selectedId);
+    return found ? (found.productNamePack || found.productName) : '';
+  }
+
+  openProductCanvas(preserveSearch: boolean = false) {
+    if (this.skipNextFocusOpen) {
+      this.skipNextFocusOpen = false;
+      return;
+    }
+
+    const companyId = this.productForm.controls['companyId'].value;
+    if (!companyId) {
+      this.notificationService.warning('Please select Company Name first', 'Company Required');
+      return;
+    }
+
+    if (this.productDdlResponse.length === 0) {
+      this.productDdlResponse = this.productResponse.filter(item => item.companyId == companyId);
+    }
+
+    if (!preserveSearch) {
+      this.productSearchText = '';
+    }
+
+    const currentId = this.productForm.controls['productId'].value;
+    const existingIndex = this.filteredProducts.findIndex(p => p.productId == currentId);
+    this.highlightedProductIndex = existingIndex >= 0 ? existingIndex : 0;
+
+    this.isProductCanvasOpen = true;
+    this.scrollToHighlightedProduct();
+  }
+
+  onProductInputType(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.productSearchText = value;
+    this.highlightedProductIndex = 0;
+
+    if (this.productForm.controls['productId'].value) {
+      this.productForm.controls['productId'].setValue(null);
+    }
+
+    if (!this.isProductCanvasOpen) {
+      this.openProductCanvas(true);
+    }
+  }
+
+  onProductSearchChange() {
+    this.highlightedProductIndex = 0;
+  }
+
+  onProductKeyDown(event: KeyboardEvent) {
+    const list = this.filteredProducts;
+
+    if (!this.isProductCanvasOpen) {
+      if (event.key === 'ArrowDown' || event.key === 'Enter') {
+        event.preventDefault();
+        this.openProductCanvas(false);
+      }
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (list.length > 0) {
+        this.highlightedProductIndex = (this.highlightedProductIndex + 1) % list.length;
+        this.scrollToHighlightedProduct();
+      }
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (list.length > 0) {
+        this.highlightedProductIndex = (this.highlightedProductIndex - 1 + list.length) % list.length;
+        this.scrollToHighlightedProduct();
+      }
+    } else if (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)) {
+      if (list.length > 0 && this.highlightedProductIndex >= 0 && this.highlightedProductIndex < list.length) {
+        event.preventDefault();
+        this.selectProductFromCanvas(list[this.highlightedProductIndex]);
+      } else {
+        this.closeProductCanvas();
+      }
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeProductCanvas();
+    }
+  }
+
+  private scrollToHighlightedProduct() {
+    setTimeout(() => {
+      const items = this.productItemButtons?.toArray();
+      if (items && items[this.highlightedProductIndex]) {
+        items[this.highlightedProductIndex].nativeElement.scrollIntoView({
+          block: 'nearest',
+          behavior: 'smooth'
+        });
+      }
+    }, 0);
+  }
+
+  closeProductCanvas() {
+    this.isProductCanvasOpen = false;
+  }
+
+  selectProductFromCanvas(product: Product) {
+    this.productForm.controls['productId'].setValue(product.productId);
+    this.onChangeProduct(product);
+    this.isProductCanvasOpen = false;
+
+    setTimeout(() => {
+      this.nextFieldAfterProduct?.nativeElement?.focus();
+    }, 50);
+  }
+
   getAllCustomer() {
     this.customerResponse = [];
     if (this.storageService.hasDataCustomer()) {
@@ -106,12 +248,12 @@ export class AddEditReportComponent {
           this.customerResponse = data;
         },
         error: (err: any) => {
-          this.notificationService.excpetionHandle(err)
+          this.notificationService.excpetionHandle(err);
         }
-
-      })
+      });
     }
   }
+
   getAllCompany() {
     this.companyResponse = [];
     if (this.storageService.hasDataCompany()) {
@@ -122,24 +264,21 @@ export class AddEditReportComponent {
           this.companyResponse = data;
         },
         error: (err: any) => {
-          this.notificationService.excpetionHandle(err)
+          this.notificationService.excpetionHandle(err);
         }
-
-      })
+      });
     }
   }
+
   getAllProducts() {
     this.productResponse = [];
-      debugger;
     if (this.storageService.hasDataProduct()) {
-      debugger;
       this.productResponse = this.storageService.getDataProduct();
       this.productResponse = this.productResponse.map(item => {
         item.productNamePack = item.productName + ' ' + item.pack;
         return item;
       });
     } else {
-      debugger;
       this.productService.getAllProduct().subscribe({
         next: (data: any) => {
           this.productResponse = data;
@@ -150,14 +289,13 @@ export class AddEditReportComponent {
           this.storageService.setDataProduct(this.productResponse);
         },
         error: (err: any) => {
-          this.notificationService.excpetionHandle(err)
+          this.notificationService.excpetionHandle(err);
         }
-
-      })
+      });
     }
   }
+
   save() {
-    debugger;
     if (this.productSave.length < 1) {
       this.notificationService.warning("Please at least add one product", "Product");
       return;
@@ -166,46 +304,71 @@ export class AddEditReportComponent {
       this.submitted = true;
       return;
     }
-    debugger;
+
     this.isSubmitting = true;
-    var totalPrice = 0;
-    var retailNet = 0;
-    var profit = 0;
-    for (var i = 0; i < this.productSave.length; i++) {
-      totalPrice += this.productSave[i].amount;
-      retailNet += this.productSave[i].retail_Net;
-      profit += this.productSave[i].profit;
+    let totalPrice = 0;
+    let totalProfit = 0;
+
+    for (let i = 0; i < this.productSave.length; i++) {
+      const item = this.productSave[i];
+      const qty = Number(item.quantity) || 0;
+      const bonus = Number(item.bonus) || 0;
+      const rNet = Number(item.retail_Net) || 0;
+      const pPrice = Number(item.purchasePrize) || 0;
+      const disc = Number(item.discount) || 0;
+
+      const itemAmount = item.amount != null
+        ? Number(item.amount)
+        : this.round2(qty * (rNet * (1 - disc / 100)));
+
+      const itemProfit = item.profit != null
+        ? Number(item.profit)
+        : this.round2(itemAmount - ((qty + bonus) * pPrice));
+
+      totalPrice += itemAmount;
+      totalProfit += itemProfit;
     }
+
+    totalPrice = this.round2(totalPrice);
+    totalProfit = this.round2(totalProfit);
+
     const formData = {
       reportId: this.customerForm.controls['reportId'].value,
       customerId: this.customerForm.controls['customerId'].getRawValue(),
       totalPrice: totalPrice,
-      profit: profit
-    }
+      profit: totalProfit
+    };
+
     const reportData = this.productSave.map(item => ({
       reportDataId: item.reportDataId,
       companyId: item.companyId,
       productId: item.productId,
-      discount: item.discount,
-      quantity: item.quantity,
-      bonus: item.bonus,
-      amount: item.amount
+      productName: item.productName || this.getProductNameById(item.productId),
+      companyName: item.companyName || this.getCompanyNameById(item.companyId),
+      pack: item.pack,
+      retailPrize: Number(item.retailPrize) || 0,
+      purchasePrize: Number(item.purchasePrize) || 0,
+      retail_Net: Number(item.retail_Net) || 0,
+      discount: Number(item.discount) || 0,
+      quantity: Number(item.quantity) || 0,
+      bonus: item.bonus != null ? Number(item.bonus) : null,
+      amount: Number(item.amount) || 0,
+      profit: Number(item.profit) || 0
     }));
 
     const report = {
       ...formData,
       reportData: reportData
-    }
+    };
+
     if (this.isUpdate) {
       this.reportService.updateReport(report).subscribe({
         next: (data: any) => {
           if (data.statusCode == 200) {
-          this.resetCustomer();
-          this.productSave = [];
-          this.notificationService.success('Bill Update Succesfully', 'Bill Updated');
-          this.resetCustomer();
-          this.productSave = [];
-          this.isSubmitting = false;
+            this.resetCustomer();
+            this.productSave = [];
+            this.notificationService.success('Bill Update Succesfully', 'Bill Updated');
+            this.isSubmitting = false;
           }
         },
         error: (err: any) => {
@@ -213,70 +376,74 @@ export class AddEditReportComponent {
           this.isSubmitting = false;
         }
       });
-    } else { 
-    this.reportService.addReport(report).subscribe({
-      next: (data: any) => {
-        this.resetCustomer();
-        this.productSave = [];
-        this.notificationService.success('Bill Add Succesfully', 'Bill');
-        this.resetCustomer();
-        this.productSave = [];
-        this.isSubmitting = false;
-      },
-      error: (err: any) => {
-        this.notificationService.excpetionHandle(err);
-        this.isSubmitting = false;
-      }
-    });
+    } else {
+      this.reportService.addReport(report).subscribe({
+        next: (data: any) => {
+          this.resetCustomer();
+          this.productSave = [];
+          this.notificationService.success('Bill Add Succesfully', 'Bill');
+          this.isSubmitting = false;
+        },
+        error: (err: any) => {
+          this.notificationService.excpetionHandle(err);
+          this.isSubmitting = false;
+        }
+      });
     }
   }
+
   productSubmit() {
-    debugger;
     this.productSubmitted = true;
     if (this.productForm.invalid) {
       return;
     }
+
+    const currentProductId = this.productForm.controls['productId'].value;
+    const currentIndex = this.productForm.controls['index'].value;
+
     for (let i = 0; i < this.productSave.length; i++) {
-      if (
-        this.productSave[i].productId == this.productForm.controls['productId'].value &&
-        i !== this.productForm.controls['index'].value 
-      ) {
+      if (this.productSave[i].productId == currentProductId && i !== currentIndex) {
         this.notificationService.warning('This product already added', 'Duplicate Product');
         return;
       }
     }
-    
-    var quantity = this.productForm.controls['quantity'].getRawValue();
-    var retailNet = this.productForm.controls['retail_Net'].getRawValue();
-    var discount = this.productForm.controls['discount'].getRawValue();
-    var purchasePrize = this.productForm.controls['purchasePrize'].getRawValue();
-    var amount;
-    var profit;
-    if (discount > 0) {
-      amount = quantity * (retailNet * (1 - discount / 100)); 
-      profit = amount - (quantity * purchasePrize);
-    } else {
-      amount = quantity * retailNet; 
-      profit = amount - (quantity * purchasePrize); 
-    }
+
+    const quantity = Number(this.productForm.controls['quantity'].getRawValue()) || 0;
+    const bonus = Number(this.productForm.controls['bonus'].getRawValue()) || 0;
+    const retailNet = Number(this.productForm.controls['retail_Net'].getRawValue()) || 0;
+    const purchasePrize = Number(this.productForm.controls['purchasePrize'].getRawValue()) || 0;
+    const rawDiscount = Number(this.productForm.controls['discount'].getRawValue()) || 0;
+    const discount = Math.max(0, Math.min(100, rawDiscount));
+
+    const netUnitRate = retailNet * (1 - discount / 100);
+    const amount = this.round2(quantity * netUnitRate);
+    const totalCost = (quantity + bonus) * purchasePrize;
+    const profit = this.round2(amount - totalCost);
+
+    this.productForm.controls['discount'].setValue(discount);
     this.productForm.controls['profit'].setValue(profit);
     this.productForm.controls['amount'].setValue(amount);
-    const index = this.productForm.controls['index'].value;
-    if (index != null) {
-      this.productSave[index] = this.productForm.getRawValue();
+
+    const formRaw = this.productForm.getRawValue();
+    formRaw.companyName = this.getCompanyNameById(formRaw.companyId);
+    formRaw.productName = this.getProductNameById(formRaw.productId);
+
+    if (currentIndex != null) {
+      this.productSave[currentIndex] = formRaw;
       this.productForm.controls['index'].setValue(null);
     } else {
-      this.productSave.push(this.productForm.getRawValue())
+      this.productSave.push(formRaw);
     }
+
     this.productSubmitted = false;
     this.resetProduct();
     this.firstInput.nativeElement.focus();
-    console.log(this.productSave)
   }
+
   resetProduct() {
     this.productBtn = 'Add Product';
-    this.productForm.controls['companyId'].setValue([]);
-    this.productForm.controls['productId'].setValue([]);
+    this.productForm.controls['companyId'].setValue(null);
+    this.productForm.controls['productId'].setValue(null);
     this.productForm.controls['retailPrize'].setValue('');
     this.productForm.controls['purchasePrize'].setValue('');
     this.productForm.controls['pack'].setValue('');
@@ -285,27 +452,24 @@ export class AddEditReportComponent {
     this.productForm.controls['quantity'].setValue('');
     this.productForm.controls['discount'].setValue(0);
     this.productForm.controls['bonus'].setValue(null);
-
-    this.productForm.controls['retailPrize'].enable();
-    this.productForm.controls['purchasePrize'].enable();
-    this.productForm.controls['pack'].enable();
-    this.productForm.controls['retail_Net'].enable();
     this.productDdlResponse = [];
+    this.productSearchText = '';
+    this.highlightedProductIndex = 0;
   }
+
   resetCustomer() {
     this.customerForm.controls['customerCode'].enable();
     this.customerForm.controls['customerName'].enable();
     this.customerForm.controls['customerAddress'].enable();
 
-    this.customerForm.controls['customerId'].setValue([])
-    this.customerForm.controls['customerCode'].setValue('')
-    this.customerForm.controls['customerAddress'].setValue('')
-    this.customerForm.controls['customerName'].setValue('')
+    this.customerForm.controls['customerId'].setValue([]);
+    this.customerForm.controls['customerCode'].setValue('');
+    this.customerForm.controls['customerAddress'].setValue('');
+    this.customerForm.controls['customerName'].setValue('');
     this.isUpdate = false;
-
   }
+
   onChangeCustomer(event: any) {
-    debugger;
     if (event) {
       this.customerForm.controls['customerCode'].setValue(event.customerCode);
       this.customerForm.controls['customerName'].setValue(event.customerName);
@@ -315,61 +479,55 @@ export class AddEditReportComponent {
       this.customerForm.controls['customerAddress'].disable();
     }
   }
+
   onChangeCompany(event: any) {
     if (event) {
-
       this.productDdlResponse = this.productResponse.filter(item => item.companyId == event.companyId);
 
-      this.productForm.controls['retailPrize'].enable();
-      this.productForm.controls['purchasePrize'].enable();
-      this.productForm.controls['pack'].enable();
-      this.productForm.controls['retail_Net'].enable();
-
-      this.productForm.controls['productId'].setValue([]);
+      this.productForm.controls['productId'].setValue(null);
       this.productForm.controls['retailPrize'].setValue('');
       this.productForm.controls['purchasePrize'].setValue('');
       this.productForm.controls['pack'].setValue('');
       this.productForm.controls['retail_Net'].setValue('');
-
-      
-
       this.productSubmitted = false;
+
+      this.openProductCanvas(false);
+      setTimeout(() => {
+        this.productSearchInput?.nativeElement?.focus();
+      }, 100);
     }
   }
+
   onChangeProduct(event: any) {
-    debugger
     if (event) {
       this.productForm.controls['retailPrize'].setValue(event.retailPrize);
       this.productForm.controls['purchasePrize'].setValue(event.purchasePrize);
       this.productForm.controls['pack'].setValue(event.pack);
       this.productForm.controls['retail_Net'].setValue(event.retail_Net);
-
-      this.productForm.controls['retailPrize'].disable();
-      this.productForm.controls['purchasePrize'].disable();
-      this.productForm.controls['pack'].disable();
-      this.productForm.controls['retail_Net'].disable();
-
     }
   }
+
   getCompanyNameById(companyId: string) {
     var company = this.companyResponse.filter(item => (item.companyId == companyId));
     if (company.length > 0) {
-      return company[0].companyName
+      return company[0].companyName;
     }
     return '';
   }
+
   getProductNameById(productId: string) {
     var product = this.productResponse.filter(item => (item.productId == productId));
     if (product.length > 0) {
-      return product[0].productName
+      return product[0].productName;
     }
     return '';
   }
+
   deleteProduct(index: any) {
     this.productSave.splice(index, 1);
   }
+
   editProduct(pro: any, i: any) {
-    debugger
     this.productDdlResponse = this.productResponse.filter(item => item.companyId === pro.companyId);
     this.productBtn = 'Update Product';
     this.productForm.controls['index'].setValue(i);
@@ -381,14 +539,9 @@ export class AddEditReportComponent {
     this.productForm.controls['purchasePrize'].setValue(pro.purchasePrize);
     this.productForm.controls['retail_Net'].setValue(pro.retail_Net);
     this.productForm.controls['discount'].setValue(pro.discount);
-    this.productForm.controls['pack'].setValue(pro.discount);
+    this.productForm.controls['pack'].setValue(pro.pack);
     this.productForm.controls['amount'].setValue(pro.amount);
     this.productForm.controls['profit'].setValue(pro.profit);
     this.productForm.controls['bonus'].setValue(pro.bonus);
-
-    this.productForm.controls['retailPrize'].disable();
-    this.productForm.controls['purchasePrize'].disable();
-    this.productForm.controls['retail_Net'].disable();
-    this.productForm.controls['pack'].disable();
   }
 }

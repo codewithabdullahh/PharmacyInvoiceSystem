@@ -27,3 +27,20 @@ export interface ReportData {
   createdOn: Date;
   totalPrice: number;
 }
+export interface ProfitReportItem {
+  issueDate: string;
+  totalBills: number;
+  totalQuantity: number;
+  totalBonus: number;
+  netSales: number;
+  totalCost: number;
+  netProfit: number;
+}
+export interface ProfitMarginGridResponse {
+  srNo: number;
+  totalItems: number;
+  issueDate: string;
+  totalBill: number;
+  totalPrice: number;
+  profit: number;
+}

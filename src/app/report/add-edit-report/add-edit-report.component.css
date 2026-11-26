@@ -1,0 +1,10 @@
+.product-select-canvas {
+  width: 420px !important;
+  max-width: 90vw;
+  z-index: 1055;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+}
+
+.offcanvas-backdrop {
+  z-index: 1050;
+}

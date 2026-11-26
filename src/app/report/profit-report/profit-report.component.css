@@ -1,0 +1,21 @@
+.kpi-card-border-slate {
+  border-left: 4px solid #334155 !important;
+}
+
+.kpi-card-border-blue {
+  border-left: 4px solid #0d6efd !important;
+}
+
+.kpi-card-border-amber {
+  border-left: 4px solid #f59e0b !important;
+}
+
+.kpi-card-profit-positive {
+  background: linear-gradient(135deg, #0f172a 0%, #14532d 100%);
+  color: #ffffff;
+}
+
+.kpi-card-profit-negative {
+  background: linear-gradient(135deg, #0f172a 0%, #7f1d1d 100%);
+  color: #ffffff;
+}
