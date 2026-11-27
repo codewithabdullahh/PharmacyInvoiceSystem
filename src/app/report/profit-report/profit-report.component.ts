@@ -7,6 +7,7 @@ import { ProductService } from '../../Services/product.service';
 import { NotificationService } from '../../Services/notification.service';
 import { ProfitMarginGridResponse } from '../../Model/report';
 import { ReportService } from '../../Services/report.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-profit-report',
@@ -18,7 +19,7 @@ export class ProfitReportComponent {
   profitReportList: ProfitMarginGridResponse[] = [];
 
   pageNo: number = 1;
-  pageSize: number = 10;
+  pageSize: number = 31;
   totalItems: number = 0;
 
   isSearching: boolean = false;
@@ -28,7 +29,8 @@ export class ProfitReportComponent {
   constructor(
     private formBuilder: FormBuilder,
     private productService: ReportService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private router: Router
   ) { }
 
   ngOnInit(): void {
@@ -361,5 +363,14 @@ export class ProfitReportComponent {
 
   onPageSizeChange(): void {
     this.searchProfit(1);
+  }
+  viewDateDetails(issueDate: string): void {
+    if (!issueDate) return;
+    const dt = new Date(issueDate);
+    const formattedDate = isNaN(dt.getTime())
+      ? issueDate.split('T')[0]
+      : `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+
+    this.router.navigate(['/main/profitDetail', formattedDate]);
   }
 }

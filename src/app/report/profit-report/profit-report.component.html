@@ -154,19 +154,20 @@
               <th>Total Bills</th>
               <th class="text-end">Total Price (PKR)</th>
               <th class="text-end">Profit (PKR)</th>
-              <th style="width: 120px;">Margin %</th>
+              <th style="width: 110px;">Margin %</th>
+              <th style="width: 115px;">Action</th>
             </tr>
           </thead>
 
           <tbody>
             <tr *ngIf="isSearching">
-              <td colspan="6" class="text-center py-4 text-muted">
+              <td colspan="7" class="text-center py-4 text-muted">
                 Loading profit margin report...
               </td>
             </tr>
 
             <tr *ngIf="!isSearching && profitReportList.length === 0">
-              <td colspan="6" class="text-center py-4 text-muted">
+              <td colspan="7" class="text-center py-4 text-muted">
                 No records found for the selected date range.
               </td>
             </tr>
@@ -186,6 +187,14 @@
                   [ngClass]="item.profit >= 0 ? 'text-success' : 'text-danger'">
                 {{ getRowMarginPercent(item) | number:'1.1-1' }}%
               </td>
+              <td class="text-center">
+                <button type="button"
+                        class="btn btn-sm btn-soft-primary fw-medium"
+                        title="View Bill-by-Bill Profit Details"
+                        (click)="viewDateDetails(item.issueDate)">
+                  <i class="ri-eye-line align-middle me-1"></i> Details
+                </button>
+              </td>
             </tr>
           </tbody>
 
@@ -200,6 +209,7 @@
               <td class="text-center" [ngClass]="pageTotalProfit >= 0 ? 'text-success' : 'text-danger'">
                 {{ pageMarginPercent | number:'1.1-1' }}%
               </td>
+              <td></td>
             </tr>
           </tfoot>
         </table>
@@ -252,4 +262,3 @@
       </div>
     </div>
   </div>
-</div>

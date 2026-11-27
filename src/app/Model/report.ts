@@ -44,3 +44,11 @@ export interface ProfitMarginGridResponse {
   totalPrice: number;
   profit: number;
 }
+export interface DailyProfitDetailItem {
+  reportId: number;
+  profit: number;
+  totalPrice: number;
+  createdOn: string;
+  customerName: string;
+  customerCode: string;
+}

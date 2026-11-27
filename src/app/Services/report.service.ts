@@ -46,6 +46,9 @@ export class ReportService {
   getReportDataWithIssueDate(issueDate: string): Observable<any> {
     return this.apiService.get(`Product/getReportsByIssueDate/${issueDate}`);
   }
+  GetReportsProfitWithIssueDate(issueDate: string): Observable<any> {
+    return this.apiService.get(`Product/GetReportsProfitWithIssueDate/${issueDate}`);
+  }
   getProfitReport(filters: any): Observable<ProfitReportItem[]> {
     return this.apiService.post(`Report/GetProfitReport`, filters);
   }
