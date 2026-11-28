@@ -1,10 +1,10 @@
 <!-- TOP ACTION BAR (Hidden during Print) -->
-<div class="action-toolbar no-print d-flex justify-content-between align-items-center mb-3">
+<div class="action-toolbar no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <button type="button" class="btn btn-outline-secondary btn-sm px-3" routerLink="/main/profitReport">
     <i class="ri-arrow-left-line align-middle me-1"></i> Back to Profit Report
   </button>
 
-  <div class="d-flex gap-2">
+  <div class="d-flex gap-2 action-buttons">
     <button type="button"
             class="btn btn-primary btn-sm px-3"
             (click)="downloadPDF()"
@@ -96,46 +96,48 @@
 
     <!-- BILLS PROFIT TABLE -->
     <div class="items-section">
-      <table class="invoice-table">
-        <thead>
-          <tr>
-            <th class="text-center" style="width: 38px;">#</th>
-            <th class="text-center" style="width: 110px;">Cust. Code</th>
-            <th class="text-start">Customer Name</th>
-            <th class="text-center" style="width: 85px;">Time</th>
-            <th class="text-end" style="width: 120px;">Bill Amount</th>
-            <th class="text-end" style="width: 115px;">Profit</th>
-            <th class="text-center" style="width: 80px;">Margin %</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let item of detailList; let i = index">
-            <td class="text-center text-muted">{{ i + 1 }}</td>
-            <td class="text-center">{{ item.customerCode }}</td>
-            <td class="text-start fw-semibold">{{ item.customerName }}</td>
-            <td class="text-center text-muted">{{ item.createdOn | date: 'hh:mm a' }}</td>
-            <td class="text-end">{{ item.totalPrice | number:'1.2-2' }}</td>
-            <td class="text-end fw-bold" [ngClass]="item.profit >= 0 ? 'profit-pos' : 'profit-neg'">
-              {{ item.profit | number:'1.2-2' }}
-            </td>
-            <td class="text-center fw-semibold" [ngClass]="item.profit >= 0 ? 'profit-pos' : 'profit-neg'">
-              {{ getRowMargin(item) | number:'1.1-1' }}%
-            </td>
-          </tr>
-        </tbody>
-        <tfoot>
-          <tr class="table-summary-row">
-            <td colspan="4" class="text-end fw-bold">Total ({{ detailList.length }} Bills):</td>
-            <td class="text-end fw-bold">{{ totalSales | number:'1.2-2' }}</td>
-            <td class="text-end fw-bold" [ngClass]="totalProfit >= 0 ? 'profit-pos' : 'profit-neg'">
-              {{ totalProfit | number:'1.2-2' }}
-            </td>
-            <td class="text-center fw-bold" [ngClass]="totalProfit >= 0 ? 'profit-pos' : 'profit-neg'">
-              {{ overallMargin | number:'1.1-1' }}%
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+      <div class="table-responsive-wrapper">
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th class="text-center" style="width: 38px;">#</th>
+              <th class="text-center" style="width: 110px;">Cust. Code</th>
+              <th class="text-start">Customer Name</th>
+              <th class="text-center" style="width: 85px;">Time</th>
+              <th class="text-end" style="width: 120px;">Bill Amount</th>
+              <th class="text-end" style="width: 115px;">Profit</th>
+              <th class="text-center" style="width: 80px;">Margin %</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of detailList; let i = index">
+              <td class="text-center text-muted">{{ i + 1 }}</td>
+              <td class="text-center">{{ item.customerCode }}</td>
+              <td class="text-start fw-semibold">{{ item.customerName }}</td>
+              <td class="text-center text-muted">{{ item.createdOn | date: 'hh:mm a' }}</td>
+              <td class="text-end">{{ item.totalPrice | number:'1.2-2' }}</td>
+              <td class="text-end fw-bold" [ngClass]="item.profit >= 0 ? 'profit-pos' : 'profit-neg'">
+                {{ item.profit | number:'1.2-2' }}
+              </td>
+              <td class="text-center fw-semibold" [ngClass]="item.profit >= 0 ? 'profit-pos' : 'profit-neg'">
+                {{ getRowMargin(item) | number:'1.1-1' }}%
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="table-summary-row">
+              <td colspan="4" class="text-end fw-bold">Total ({{ detailList.length }} Bills):</td>
+              <td class="text-end fw-bold">{{ totalSales | number:'1.2-2' }}</td>
+              <td class="text-end fw-bold" [ngClass]="totalProfit >= 0 ? 'profit-pos' : 'profit-neg'">
+                {{ totalProfit | number:'1.2-2' }}
+              </td>
+              <td class="text-center fw-bold" [ngClass]="totalProfit >= 0 ? 'profit-pos' : 'profit-neg'">
+                {{ overallMargin | number:'1.1-1' }}%
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
     </div>
 
     <!-- GRAND PROFIT & NOTES -->

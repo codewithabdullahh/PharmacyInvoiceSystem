@@ -1,19 +1,24 @@
-/* Screen Preview Wrapper (Identical to ViewBillComponent) */
+/* Screen Preview Wrapper */
 .action-toolbar {
+  width: 100%;
   max-width: 210mm;
   margin: 15px auto 12px auto;
-  padding: 0 4px;
+  padding: 0 12px;
+  box-sizing: border-box;
 }
 
 .invoice-wrapper {
   display: flex;
   justify-content: center;
-  padding-bottom: 30px;
+  padding: 0 12px 30px 12px;
+  box-sizing: border-box;
+  width: 100%;
 }
 
-/* Exact A4 Width (210mm) */
+/* Fluid on mobile/tablet, max A4 width (210mm) on desktop */
 .a4-page {
-  width: 210mm;
+  width: 100%;
+  max-width: 210mm;
   min-height: 297mm;
   background: #ffffff;
   padding: 14mm;
@@ -32,6 +37,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 12px;
 }
 
 .company-title {
@@ -135,17 +141,26 @@
 .info-val {
   color: #0f172a;
   font-size: 12px;
+  word-break: break-word;
 }
 
 /* Table */
 .items-section {
   flex-grow: 1;
+  width: 100%;
+}
+
+.table-responsive-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 14px;
 }
 
 .invoice-table {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 14px;
+  margin-bottom: 0;
 }
 
   .invoice-table thead th {
@@ -175,6 +190,7 @@
   padding: 7px 6px;
   font-size: 12px;
   color: #0f172a;
+  white-space: nowrap;
 }
 
 .profit-pos {
@@ -261,4 +277,88 @@
   font-size: 11px;
   font-weight: 600;
   color: #475569;
+}
+
+/* =========================================================
+   MOBILE & TABLET RESPONSIVE STYLES (Screen Preview Only)
+   ========================================================= */
+@media screen and (max-width: 768px) {
+  .action-toolbar {
+    padding: 0 8px;
+  }
+
+    .action-toolbar > button,
+    .action-buttons {
+      width: 100%;
+    }
+
+      .action-buttons button {
+        flex: 1;
+      }
+
+  .invoice-wrapper {
+    padding: 0 8px 24px 8px;
+  }
+
+  .a4-page {
+    padding: 16px 12px;
+    min-height: auto;
+  }
+
+  .invoice-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .company-title {
+    font-size: 21px;
+  }
+
+  .company-subtitle {
+    font-size: 11px;
+  }
+
+  .invoice-meta-box {
+    text-align: left;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+  }
+
+  .billing-info-grid {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .info-key {
+    width: 112px;
+  }
+
+  /* Keep 7-column profit table readable via horizontal touch scroll */
+  .invoice-table {
+    min-width: 580px;
+  }
+
+  /* Show Totals above Notes on mobile */
+  .invoice-bottom-section {
+    flex-direction: column-reverse;
+    gap: 14px;
+  }
+
+  .totals-box,
+  .terms-box {
+    width: 100%;
+  }
+
+  .signature-section {
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    margin-top: 28px;
+  }
+
+  .sig-box {
+    width: 100%;
+    max-width: 260px;
+  }
 }

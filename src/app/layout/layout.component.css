@@ -1,0 +1,130 @@
+/* =========================================================
+   TOP NAVIGATION BAR (Clean Crisp White with Royal Blue Accents)
+   ========================================================= */
+#layout-wrapper #page-topbar {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+}
+
+#layout-wrapper .navbar-header {
+  background-color: transparent !important;
+}
+
+/* Company Title in Topbar */
+#layout-wrapper #page-topbar h5 {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+
+/* Topbar Buttons & Icons (Menu Toggle, Zoom, Notifications, User) */
+#layout-wrapper #page-topbar .header-item {
+  color: #334155 !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+  #layout-wrapper #page-topbar .header-item:hover,
+  #layout-wrapper #page-topbar .header-item:focus {
+    background-color: #eff6ff !important;
+    color: #1d4ed8 !important;
+  }
+
+#layout-wrapper #page-topbar .noti-icon i,
+#layout-wrapper #vertical-menu-btn i {
+  color: #1e3a8a !important;
+}
+
+#layout-wrapper #page-topbar .noti-dot {
+  background-color: #2563eb !important;
+}
+
+/* User Avatar & Dropdown */
+#layout-wrapper .user-dropdown .avatar-title {
+  background-color: #dbeafe !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #93c5fd;
+}
+
+#layout-wrapper .user-dropdown .dropdown-menu {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12) !important;
+}
+
+#layout-wrapper .user-dropdown .dropdown-item {
+  color: #1e293b !important;
+}
+
+  #layout-wrapper .user-dropdown .dropdown-item:hover {
+    background-color: #eff6ff !important;
+    color: #1d4ed8 !important;
+  }
+
+  #layout-wrapper .user-dropdown .dropdown-item.text-danger {
+    color: #dc2626 !important;
+  }
+
+    #layout-wrapper .user-dropdown .dropdown-item.text-danger:hover {
+      background-color: #fef2f2 !important;
+      color: #b91c1c !important;
+    }
+
+/* =========================================================
+   LEFT SIDEBAR & BRAND BOX (Midnight Navy & Royal Indigo)
+   ========================================================= */
+#layout-wrapper .navbar-brand-box {
+  background: #0b1120 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+#layout-wrapper .vertical-menu {
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 4px 0 16px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Sidebar Section Title ("MENU") */
+#layout-wrapper #sidebar-menu .menu-title {
+  color: #64748b !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+}
+
+/* Default Menu Links & Icons */
+#layout-wrapper #sidebar-menu ul li a {
+  color: #cbd5e1 !important;
+  border-left: 3px solid transparent;
+  transition: all 0.18s ease;
+}
+
+  #layout-wrapper #sidebar-menu ul li a i {
+    color: #94a3b8 !important;
+    transition: color 0.18s ease;
+  }
+
+  /* Hover State */
+  #layout-wrapper #sidebar-menu ul li a:hover {
+    background-color: rgba(37, 99, 235, 0.16) !important;
+    color: #ffffff !important;
+    border-left-color: #60a5fa;
+  }
+
+    #layout-wrapper #sidebar-menu ul li a:hover i {
+      color: #60a5fa !important;
+    }
+
+  /* Active Route State */
+  #layout-wrapper #sidebar-menu ul li.mm-active > a,
+  #layout-wrapper #sidebar-menu ul li a.active {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.32) 0%, rgba(29, 78, 216, 0.14) 100%) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    border-left: 3px solid #38bdf8 !important;
+  }
+
+    #layout-wrapper #sidebar-menu ul li.mm-active > a i,
+    #layout-wrapper #sidebar-menu ul li a.active i {
+      color: #38bdf8 !important;
+    }

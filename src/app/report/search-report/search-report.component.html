@@ -1,74 +1,111 @@
 <!-- SCREEN VIEW -->
-<div>
+<div class="search-report-wrapper">
   <!-- TOP SEARCH & BULK ACTIONS CARD -->
-  <div class="card shadow-sm border-0 mb-3">
-    <div class="card-header bg-navy text-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
-      <h6 class="mb-0 fw-semibold">
-        <i class="ri-file-list-3-line me-2"></i>Search & Bulk Print Bills
-      </h6>
+  <div class="card report-card mb-4">
+    <div class="card-header report-header px-3 px-md-4 py-3">
+      <div class="d-flex flex-column flex-xl-row justify-content-between align-items-stretch align-items-xl-center gap-3">
 
-      <!-- TOP BULK ACTION BUTTONS -->
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <span *ngIf="selectedCount > 0" class="badge bg-warning text-dark px-2 py-1">
-          {{ selectedCount }} Selected
-        </span>
+        <!-- LEFT: TITLE & SUBTITLE (Using div instead of h5 prevents global theme color overrides) -->
+        <div class="d-flex align-items-center gap-3">
+          <div class="header-icon-box flex-shrink-0">
+            <i class="ri-file-list-3-line fs-4"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="header-title">Search &amp; Bulk Print Bills</div>
+            <div class="header-subtitle">
+              Filter invoices, select multiple bills, or batch-print by issue date
+            </div>
+          </div>
+        </div>
 
-        <!-- MODE 1: SELECTED ROWS BULK ACTIONS -->
-        <button type="button"
-                class="btn btn-info btn-sm text-white fw-medium"
-                [disabled]="selectedCount === 0 || isBulkProcessing"
-                (click)="bulkDownloadPDF()">
-          <i class="ri-file-pdf-line align-middle me-1"></i>
-          {{ isBulkProcessing && bulkProgressText ? bulkProgressText : 'Bulk PDF (Selected)' }}
-        </button>
+        <!-- RIGHT: ACTION TOOLBAR -->
+        <div class="toolbar-actions">
+          <span *ngIf="selectedCount > 0" class="selection-badge toolbar-full-mobile">
+            <i class="ri-checkbox-multiple-line me-1"></i>{{ selectedCount }} Selected
+          </span>
 
-        <button type="button"
-                class="btn btn-light btn-sm fw-medium text-dark"
-                [disabled]="selectedCount === 0 || isBulkProcessing"
-                (click)="bulkPrint()">
-          <i class="ri-printer-line align-middle me-1"></i>
-          Bulk Print (Selected)
-        </button>
+          <!-- MODE 1: SELECTED ROWS BULK ACTIONS -->
+          <button type="button"
+                  class="btn btn-sm btn-bulk-pdf"
+                  [disabled]="selectedCount === 0 || isBulkProcessing"
+                  (click)="bulkDownloadPDF()">
+            <i class="ri-file-pdf-2-line me-1"></i>
+            <span>{{ isBulkProcessing && bulkProgressText ? bulkProgressText : 'Bulk PDF' }}</span>
+          </button>
 
-        <!-- MODE 2: ISSUE DATE BULK TRIGGER -->
-        <button type="button"
-                class="btn btn-warning btn-sm fw-semibold text-dark"
-                [disabled]="isBulkProcessing"
-                (click)="openBulkDateModal()">
-          <i class="ri-calendar-check-line align-middle me-1"></i>
-          Bulk Print by Date
-        </button>
+          <button type="button"
+                  class="btn btn-sm btn-bulk-print"
+                  [disabled]="selectedCount === 0 || isBulkProcessing"
+                  (click)="bulkPrint()">
+            <i class="ri-printer-line me-1"></i>
+            <span>Bulk Print</span>
+          </button>
 
-        <button type="button" class="btn btn-success btn-sm fw-medium" (click)="addNewBill()">
-          <i class="ri-add-line align-middle me-1"></i> Add New Bill
-        </button>
+          <!-- MODE 2: ISSUE DATE BULK TRIGGER -->
+          <button type="button"
+                  class="btn btn-sm btn-bulk-date"
+                  [disabled]="isBulkProcessing"
+                  (click)="openBulkDateModal()">
+            <i class="ri-calendar-check-line me-1"></i>
+            <span>Print by Date</span>
+          </button>
+
+          <!-- ADD NEW BILL -->
+          <button type="button"
+                  class="btn btn-sm btn-add-bill"
+                  (click)="addNewBill()">
+            <i class="ri-add-circle-line me-1"></i>
+            <span>Add New Bill</span>
+          </button>
+        </div>
+
       </div>
     </div>
 
-    <div class="card-body">
+    <!-- SEARCH FILTER FORM -->
+    <div class="card-body filter-section px-3 px-md-4 py-3">
       <form [formGroup]="reportSearchForm" (ngSubmit)="searchedData(1)">
         <div class="row g-3 align-items-end">
-          <div class="col-md-3">
-            <label class="form-label fw-medium">Customer Code</label>
-            <input type="text" class="form-control" placeholder="Enter Customer Code" formControlName="customerCode">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <label class="form-label filter-label">
+              <i class="ri-hashtag me-1"></i>Customer Code
+            </label>
+            <input type="text"
+                   class="form-control custom-input"
+                   placeholder="e.g. CUST-001"
+                   formControlName="customerCode">
           </div>
 
-          <div class="col-md-3">
-            <label class="form-label fw-medium">Customer Name</label>
-            <input type="text" class="form-control" placeholder="Enter Customer Name" formControlName="customerName">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <label class="form-label filter-label">
+              <i class="ri-user-3-line me-1"></i>Customer Name
+            </label>
+            <input type="text"
+                   class="form-control custom-input"
+                   placeholder="Search by customer name"
+                   formControlName="customerName">
           </div>
 
-          <div class="col-md-3">
-            <label class="form-label fw-medium">Issue Date</label>
-            <input type="date" class="form-control" formControlName="issueDate">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <label class="form-label filter-label">
+              <i class="ri-calendar-event-line me-1"></i>Issue Date
+            </label>
+            <input type="date"
+                   class="form-control custom-input"
+                   formControlName="issueDate">
           </div>
 
-          <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-primary flex-grow-1" [disabled]="isSearching">
-              <i class="ri-search-line align-middle me-1"></i>
+          <div class="col-12 col-sm-6 col-lg-3 d-flex gap-2">
+            <button type="submit"
+                    class="btn btn-search-primary flex-grow-1"
+                    [disabled]="isSearching">
+              <i class="ri-search-line me-1"></i>
               {{ isSearching ? 'Searching...' : btnTxt }}
             </button>
-            <button type="button" class="btn btn-outline-secondary" (click)="resetSearchOption()" title="Reset">
+            <button type="button"
+                    class="btn btn-reset-outline px-3"
+                    (click)="resetSearchOption()"
+                    title="Reset Filters">
               <i class="ri-refresh-line"></i>
             </button>
           </div>
@@ -77,59 +114,107 @@
     </div>
   </div>
 
-  <!-- SEARCH RESULTS TABLE WITH MULTI-SELECT CHECKBOXES -->
-  <div class="card shadow-sm border-0">
+  <!-- SEARCH RESULTS TABLE CARD -->
+  <div class="card report-card">
+    <div class="card-header table-topbar px-3 px-md-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <span class="table-section-title">
+          <i class="ri-bill-line text-primary me-2"></i>Customer Invoices
+        </span>
+        <span class="count-pill" *ngIf="totalItems > 0">
+          {{ totalItems }} {{ totalItems === 1 ? 'Bill' : 'Bills' }}
+        </span>
+      </div>
+
+      <div *ngIf="selectedCount > 0" class="selected-strip">
+        <span>
+          <strong>{{ selectedCount }}</strong> {{ selectedCount === 1 ? 'bill' : 'bills' }} selected
+        </span>
+        <button type="button"
+                class="btn btn-link btn-sm p-0 ms-2 text-danger fw-semibold text-decoration-none"
+                (click)="clearSelection()">
+          Clear
+        </button>
+      </div>
+    </div>
+
     <div class="card-body p-0">
       <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle mb-0">
-          <thead class="bg-table-head text-center">
+        <table class="table report-table align-middle mb-0">
+          <thead>
             <tr>
-              <th style="width: 42px;">
+              <th class="text-center" style="width: 48px;">
                 <input type="checkbox"
-                       class="form-check-input"
+                       class="form-check-input custom-checkbox"
                        [checked]="isAllCurrentPageSelected"
                        (change)="toggleSelectAllCurrentPage($event)"
                        title="Select All on Page">
               </th>
-              <th style="width: 60px;">Sr #</th>
-              <th>Customer Code</th>
-              <th>Customer Name</th>
-              <th>Issue Date</th>
-              <th>Total Amount</th>
-              <th style="width: 130px;">Action</th>
+              <th class="text-center" style="width: 65px;">Sr #</th>
+              <th class="text-center" style="width: 145px;">Customer Code</th>
+              <th style="min-width: 190px;">Customer Name</th>
+              <th class="text-center" style="width: 130px;">Issue Date</th>
+              <th class="text-end" style="width: 165px;">Total Amount</th>
+              <th class="text-center" style="width: 170px;">Action</th>
             </tr>
           </thead>
+
           <tbody>
-            <tr *ngIf="reportSearchResponse.length === 0">
-              <td colspan="7" class="text-center py-4 text-muted">
-                No bills found. Use the search filters above or click <strong>Bulk Print by Date</strong>.
+            <tr *ngIf="isSearching">
+              <td colspan="7" class="text-center py-5 text-muted">
+                <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                Searching invoices...
+              </td>
+            </tr>
+
+            <tr *ngIf="!isSearching && reportSearchResponse.length === 0">
+              <td colspan="7" class="text-center py-5 px-3">
+                <div class="empty-state-icon mx-auto mb-2">
+                  <i class="ri-file-search-line fs-3"></i>
+                </div>
+                <div class="fw-bold text-dark">No bills loaded yet</div>
+                <small class="text-muted d-block mt-1">
+                  Enter search criteria above or click <strong>Print by Date</strong> to export an entire day's bills.
+                </small>
               </td>
             </tr>
 
             <tr *ngFor="let item of reportSearchResponse; let i = index"
-                [class.table-active]="isBillSelected(item)">
+                class="data-row"
+                [class.row-selected]="isBillSelected(item)">
               <td class="text-center">
                 <input type="checkbox"
-                       class="form-check-input"
+                       class="form-check-input custom-checkbox"
                        [checked]="isBillSelected(item)"
                        (change)="toggleBillSelection(item, $event)">
               </td>
-              <td class="text-center">{{ (pageNo - 1) * pageSize + i + 1 }}</td>
-              <td class="text-center fw-medium">{{ item.customerCode }}</td>
-              <td class="fw-semibold">{{ item.customerName }}</td>
-              <td class="text-center">{{ item.issueDate | date: 'dd/MM/yyyy' }}</td>
-              <td class="text-end fw-bold">{{ item.totalPrice | number:'1.2-2' }}</td>
-              <td class="text-center">
-                <a class="btn btn-sm btn-soft-primary me-1"
-                   title="View / Print Bill"
-                   [routerLink]="['/viewBill', item.reportId, item.customerId]">
-                  <i class="ri-eye-line"></i>
-                </a>
-                <a class="btn btn-sm btn-soft-warning"
-                   title="Edit Bill"
-                   [routerLink]="['/main/addEditBill', item.reportId, item.customerId]">
-                  <i class="ri-edit-fill"></i>
-                </a>
+              <td class="text-center text-muted fw-semibold">
+                {{ (pageNo - 1) * pageSize + i + 1 }}
+              </td>
+              <td class="text-center text-nowrap">
+                <span class="code-badge">{{ item.customerCode }}</span>
+              </td>
+              <td class="fw-semibold text-dark">{{ item.customerName }}</td>
+              <td class="text-center text-secondary fw-medium text-nowrap">
+                {{ item.issueDate | date: 'dd/MM/yyyy' }}
+              </td>
+              <td class="text-end fw-bold text-dark tabular-nums text-nowrap">
+                <span class="currency-prefix">PKR</span>{{ item.totalPrice | number:'1.2-2' }}
+              </td>
+              <td class="text-center text-nowrap">
+                <!-- ALWAYS-VISIBLE ACTION BUTTONS -->
+                <div class="d-inline-flex align-items-center justify-content-center gap-2">
+                  <a class="btn btn-sm btn-action-view"
+                     title="View / Print Bill"
+                     [routerLink]="['/viewBill', item.reportId, item.customerId]">
+                    <i class="ri-eye-line me-1"></i>View
+                  </a>
+                  <a class="btn btn-sm btn-action-edit"
+                     title="Edit Bill"
+                     [routerLink]="['/main/addEditBill', item.reportId, item.customerId]">
+                    <i class="ri-edit-line me-1"></i>Edit
+                  </a>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -137,21 +222,85 @@
       </div>
     </div>
 
-    <!-- PAGINATION FOOTER -->
-    <div class="card-footer bg-white d-flex justify-content-between align-items-center" *ngIf="totalItems > 0">
-      <div class="text-muted small">
-        Showing page {{ pageNo }} ({{ totalItems }} total bills)
-        <span *ngIf="selectedCount > 0" class="ms-2 text-primary fw-semibold">
-          • {{ selectedCount }} selected (<a href="javascript:void(0)" (click)="clearSelection()">Clear</a>)
-        </span>
-      </div>
-      <div class="btn-group btn-group-sm">
-        <button type="button" class="btn btn-outline-secondary" [disabled]="pageNo <= 1" (click)="getNextPage(pageNo - 1)">
-          Previous
-        </button>
-        <button type="button" class="btn btn-outline-secondary" [disabled]="pageNo * pageSize >= totalItems" (click)="getNextPage(pageNo + 1)">
-          Next
-        </button>
+    <!-- PAGINATION FOOTER WITH NUMBERED PAGES & JUMP TO PAGE -->
+    <div class="card-footer pagination-footer px-3 px-md-4 py-3" *ngIf="totalItems > 0">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-center gap-3">
+
+        <!-- LEFT: RECORD SUMMARY -->
+        <div class="text-muted small text-center text-lg-start">
+          Page <strong class="text-dark">{{ pageNo }}</strong> of <strong class="text-dark">{{ totalPages }}</strong>
+          <span class="mx-1">&bull;</span>
+          <strong class="text-dark">{{ totalItems }}</strong> total {{ totalItems === 1 ? 'bill' : 'bills' }}
+          <span *ngIf="selectedCount > 0" class="ms-2 text-primary fw-semibold">
+            ({{ selectedCount }} selected &mdash;
+            <a href="javascript:void(0)" class="text-danger text-decoration-none" (click)="clearSelection()">Clear</a>)
+          </span>
+        </div>
+
+        <!-- RIGHT: NUMBERED PAGE BUTTONS + GO TO PAGE -->
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-2">
+
+          <!-- NUMBERED PAGINATION -->
+          <nav aria-label="Invoice pagination">
+            <ul class="pagination pagination-sm custom-pagination mb-0">
+              <li class="page-item" [class.disabled]="pageNo <= 1 || isSearching">
+                <button type="button"
+                        class="page-link"
+                        (click)="getNextPage(pageNo - 1)"
+                        [disabled]="pageNo <= 1 || isSearching"
+                        title="Previous Page">
+                  <i class="ri-arrow-left-s-line"></i>
+                </button>
+              </li>
+
+              <ng-container *ngFor="let p of visiblePages">
+                <li class="page-item disabled" *ngIf="p === '...'">
+                  <span class="page-link page-ellipsis">...</span>
+                </li>
+                <li class="page-item"
+                    *ngIf="p !== '...'"
+                    [class.active]="p === pageNo">
+                  <button type="button"
+                          class="page-link"
+                          [disabled]="isSearching"
+                          (click)="getNextPage(+p)">
+                    {{ p }}
+                  </button>
+                </li>
+              </ng-container>
+
+              <li class="page-item" [class.disabled]="pageNo >= totalPages || isSearching">
+                <button type="button"
+                        class="page-link"
+                        (click)="getNextPage(pageNo + 1)"
+                        [disabled]="pageNo >= totalPages || isSearching"
+                        title="Next Page">
+                  <i class="ri-arrow-right-s-line"></i>
+                </button>
+              </li>
+            </ul>
+          </nav>
+
+          <!-- GO TO PAGE INPUT -->
+          <div class="goto-page-box">
+            <label for="jumpPageInput" class="goto-label mb-0">Go to</label>
+            <input type="number"
+                   id="jumpPageInput"
+                   class="form-control form-control-sm goto-input"
+                   min="1"
+                   [max]="totalPages"
+                   [(ngModel)]="jumpPageInput"
+                   (keyup.enter)="jumpToPage()"
+                   [placeholder]="pageNo.toString()">
+            <button type="button"
+                    class="btn btn-sm btn-goto-go"
+                    [disabled]="isSearching || !jumpPageInput"
+                    (click)="jumpToPage()">
+              Go
+            </button>
+          </div>
+
+        </div>
       </div>
     </div>
   </div>
@@ -163,48 +312,61 @@
 <div class="modal-backdrop fade show" *ngIf="isDateModalOpen" (click)="closeBulkDateModal()"></div>
 
 <div class="modal fade show d-block" *ngIf="isDateModalOpen" tabindex="-1" role="dialog">
-  <div class="modal-dialog modal-dialog-centered" role="document">
-    <div class="modal-content border-0 shadow-lg">
-      <div class="modal-header bg-navy text-white py-3">
-        <h5 class="modal-title mb-0">
-          <i class="ri-calendar-check-line me-2"></i>Bulk Print / Download by Issue Date
-        </h5>
-        <button type="button" class="btn-close btn-close-white" (click)="closeBulkDateModal()" [disabled]="isBulkProcessing"></button>
+  <div class="modal-dialog modal-dialog-centered mx-3 mx-sm-auto" role="document">
+    <div class="modal-content custom-modal border-0 shadow-lg">
+      <div class="modal-header report-header px-4 py-3">
+        <div class="d-flex align-items-center gap-2">
+          <div class="modal-icon-box">
+            <i class="ri-calendar-check-line fs-5"></i>
+          </div>
+          <div class="header-title fs-6">Bulk Print / Download by Date</div>
+        </div>
+        <button type="button"
+                class="btn-close btn-close-white"
+                (click)="closeBulkDateModal()"
+                [disabled]="isBulkProcessing"></button>
       </div>
 
       <div class="modal-body p-4">
-        <label for="bulkIssueDateInput" class="form-label fw-semibold">
+        <label for="bulkIssueDateInput" class="form-label fw-semibold text-dark">
           Select Issue Date <span class="text-danger">*</span>
         </label>
         <input type="date"
                id="bulkIssueDateInput"
-               class="form-control form-control-lg"
+               class="form-control form-control-lg custom-input"
                [(ngModel)]="bulkIssueDate"
                [disabled]="isBulkProcessing">
-        <small class="text-muted d-block mt-2">
-          All bills created on this date will be fetched and separated automatically into clean A4 pages without cutting any row.
-        </small>
+
+        <div class="modal-info-note mt-3">
+          <i class="ri-information-line text-primary me-2 mt-1 flex-shrink-0"></i>
+          <span>
+            All bills created on this date will be fetched and separated automatically into clean A4 pages without cutting any row.
+          </span>
+        </div>
       </div>
 
-      <div class="modal-footer bg-light d-flex justify-content-between">
-        <button type="button" class="btn btn-outline-secondary" (click)="closeBulkDateModal()" [disabled]="isBulkProcessing">
+      <div class="modal-footer pagination-footer px-4 py-3 d-flex flex-column-reverse flex-sm-row justify-content-between gap-2">
+        <button type="button"
+                class="btn btn-outline-secondary w-100 w-sm-auto"
+                (click)="closeBulkDateModal()"
+                [disabled]="isBulkProcessing">
           Cancel
         </button>
 
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-column flex-sm-row gap-2 w-100 w-sm-auto">
           <button type="button"
-                  class="btn btn-primary"
+                  class="btn btn-bulk-date fw-semibold"
                   [disabled]="!bulkIssueDate || isBulkProcessing"
                   (click)="bulkDownloadPdfByDate()">
-            <i class="ri-file-pdf-line align-middle me-1"></i>
+            <i class="ri-file-pdf-2-line me-1"></i>
             {{ isBulkProcessing ? (bulkProgressText || 'Loading...') : 'Download All PDF' }}
           </button>
 
           <button type="button"
-                  class="btn btn-success"
+                  class="btn btn-add-bill fw-semibold"
                   [disabled]="!bulkIssueDate || isBulkProcessing"
                   (click)="bulkPrintByDate()">
-            <i class="ri-printer-line align-middle me-1"></i>
+            <i class="ri-printer-line me-1"></i>
             {{ isBulkProcessing ? (bulkProgressText || 'Loading...') : 'Print All Bills' }}
           </button>
         </div>

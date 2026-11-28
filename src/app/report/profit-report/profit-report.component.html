@@ -1,56 +1,64 @@
-<div>
-  <!-- TOP SEARCH & QUICK DATE FILTER CARD -->
-  <div class="card shadow-sm border-0 mb-3">
-    <div class="card-header bg-navy text-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
-      <h6 class="mb-0 fw-semibold">
-        <i class="ri-line-chart-line me-2"></i>Profit Margin Report
-      </h6>
+<div class="profit-report-wrapper">
+  <!-- TOP HEADER & FILTER CARD -->
+  <div class="card report-card border-0 shadow-sm mb-4">
+    <div class="card-header report-header text-white d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 px-4">
+      <div class="d-flex align-items-center gap-3">
+        <div class="header-icon-box">
+          <i class="ri-line-chart-line fs-4"></i>
+        </div>
+        <div>
+          <h5 class="mb-0 fw-bold tracking-tight">Profit Margin Report</h5>
+          <small class="text-white-50">Daily revenue, net profit &amp; margin performance</small>
+        </div>
+      </div>
 
-      <!-- QUICK DATE PRESETS & EXPORT -->
+      <!-- QUICK DATE PRESETS & EXPORT ACTIONS -->
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <div class="btn-group btn-group-sm" role="group" aria-label="Quick Date Presets">
+        <div class="preset-pill-group" role="group" aria-label="Quick Date Presets">
           <button type="button"
-                  class="btn"
-                  [ngClass]="activePreset === 'TODAY' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-light'"
+                  class="btn btn-sm preset-btn"
+                  [class.active]="activePreset === 'TODAY'"
                   (click)="applyDatePreset('TODAY')">
             Today
           </button>
           <button type="button"
-                  class="btn"
-                  [ngClass]="activePreset === 'YESTERDAY' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-light'"
+                  class="btn btn-sm preset-btn"
+                  [class.active]="activePreset === 'YESTERDAY'"
                   (click)="applyDatePreset('YESTERDAY')">
             Yesterday
           </button>
           <button type="button"
-                  class="btn"
-                  [ngClass]="activePreset === 'WEEK' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-light'"
+                  class="btn btn-sm preset-btn"
+                  [class.active]="activePreset === 'WEEK'"
                   (click)="applyDatePreset('WEEK')">
             This Week
           </button>
           <button type="button"
-                  class="btn"
-                  [ngClass]="activePreset === 'MONTH' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-light'"
+                  class="btn btn-sm preset-btn"
+                  [class.active]="activePreset === 'MONTH'"
                   (click)="applyDatePreset('MONTH')">
             This Month
           </button>
           <button type="button"
-                  class="btn"
-                  [ngClass]="activePreset === 'ALL' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-light'"
+                  class="btn btn-sm preset-btn"
+                  [class.active]="activePreset === 'ALL'"
                   (click)="applyDatePreset('ALL')">
             All
           </button>
         </div>
 
+        <div class="vr bg-light opacity-25 d-none d-md-block mx-1"></div>
+
         <button type="button"
-                class="btn btn-info btn-sm text-white fw-medium"
+                class="btn btn-sm btn-export-pdf fw-semibold"
                 [disabled]="profitReportList.length === 0 || isExportingPdf"
                 (click)="downloadProfitPDF()">
-          <i class="ri-file-pdf-line align-middle me-1"></i>
+          <i class="ri-file-pdf-2-line align-middle me-1"></i>
           {{ isExportingPdf ? 'Generating...' : 'Download PDF' }}
         </button>
 
         <button type="button"
-                class="btn btn-light btn-sm fw-medium text-dark"
+                class="btn btn-sm btn-export-print fw-semibold"
                 [disabled]="profitReportList.length === 0"
                 (click)="printProfitReport()">
           <i class="ri-printer-line align-middle me-1"></i> Print
@@ -58,32 +66,42 @@
       </div>
     </div>
 
-    <div class="card-body">
+    <!-- DATE RANGE FILTER BAR -->
+    <div class="card-body bg-light-subtle px-4 py-3 border-bottom">
       <form [formGroup]="profitSearchForm" (ngSubmit)="searchProfit(1)">
         <div class="row g-3 align-items-end">
-          <div class="col-md-4">
-            <label class="form-label fw-medium">From Date</label>
+          <div class="col-sm-6 col-md-4">
+            <label class="form-label small fw-semibold text-secondary text-uppercase mb-1">
+              <i class="ri-calendar-event-line me-1"></i>From Date
+            </label>
             <input type="date"
-                   class="form-control"
+                   class="form-control form-control-sm custom-date-input"
                    formControlName="fromDate"
                    (change)="onManualDateChange()">
           </div>
 
-          <div class="col-md-4">
-            <label class="form-label fw-medium">To Date</label>
+          <div class="col-sm-6 col-md-4">
+            <label class="form-label small fw-semibold text-secondary text-uppercase mb-1">
+              <i class="ri-calendar-check-line me-1"></i>To Date
+            </label>
             <input type="date"
-                   class="form-control"
+                   class="form-control form-control-sm custom-date-input"
                    formControlName="toDate"
                    (change)="onManualDateChange()">
           </div>
 
           <div class="col-md-4 d-flex gap-2">
-            <button type="submit" class="btn btn-primary flex-grow-1" [disabled]="isSearching">
+            <button type="submit"
+                    class="btn btn-primary btn-sm fw-semibold px-3 flex-grow-1 shadow-xs"
+                    [disabled]="isSearching">
               <i class="ri-search-line align-middle me-1"></i>
-              {{ isSearching ? 'Searching...' : 'Search' }}
+              {{ isSearching ? 'Searching...' : 'Search Report' }}
             </button>
-            <button type="button" class="btn btn-outline-secondary" (click)="resetFilters()" title="Reset to Today">
-              <i class="ri-refresh-line"></i>
+            <button type="button"
+                    class="btn btn-outline-secondary btn-sm px-3"
+                    (click)="resetFilters()"
+                    title="Reset to Today">
+              <i class="ri-refresh-line align-middle me-1"></i>Reset
             </button>
           </div>
         </div>
@@ -92,122 +110,174 @@
   </div>
 
   <!-- 4 KPI SUMMARY CARDS -->
-  <div class="row g-3 mb-3">
+  <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
-      <div class="card border-0 shadow-sm h-100 kpi-card-border-slate">
-        <div class="card-body py-3">
-          <div class="text-muted small fw-semibold text-uppercase">Active Billing Days</div>
-          <div class="fs-4 fw-bold text-dark mt-1">{{ totalItems }}</div>
-          <div class="small text-muted mt-1">
-            Page <strong>{{ pageNo }}</strong> of <strong>{{ totalPages }}</strong>
+      <div class="card kpi-card border-0 shadow-sm h-100 kpi-slate">
+        <div class="card-body p-3">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="kpi-label">Active Billing Days</div>
+              <div class="kpi-value text-dark mt-1">{{ totalItems }}</div>
+              <div class="kpi-subtext mt-1">
+                Page <strong>{{ pageNo }}</strong> of <strong>{{ totalPages }}</strong>
+              </div>
+            </div>
+            <div class="kpi-icon bg-slate-soft text-slate">
+              <i class="ri-calendar-2-line"></i>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
     <div class="col-sm-6 col-xl-3">
-      <div class="card border-0 shadow-sm h-100 kpi-card-border-amber">
-        <div class="card-body py-3">
-          <div class="text-muted small fw-semibold text-uppercase">Total Bills</div>
-          <div class="fs-4 fw-bold text-dark mt-1">{{ pageTotalBills }}</div>
-          <div class="small text-muted mt-1">Invoices generated</div>
+      <div class="card kpi-card border-0 shadow-sm h-100 kpi-amber">
+        <div class="card-body p-3">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="kpi-label">Total Bills</div>
+              <div class="kpi-value text-dark mt-1">{{ pageTotalBills }}</div>
+              <div class="kpi-subtext mt-1">Invoices generated on page</div>
+            </div>
+            <div class="kpi-icon bg-amber-soft text-amber">
+              <i class="ri-bill-line"></i>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="col-sm-6 col-xl-3">
-      <div class="card border-0 shadow-sm h-100 kpi-card-border-blue">
-        <div class="card-body py-3">
-          <div class="text-muted small fw-semibold text-uppercase">Total Price (Sales)</div>
-          <div class="fs-4 fw-bold text-primary mt-1">PKR {{ pageTotalSales | number:'1.2-2' }}</div>
-          <div class="small text-muted mt-1">Net billed amount</div>
+      <div class="card kpi-card border-0 shadow-sm h-100 kpi-blue">
+        <div class="card-body p-3">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="kpi-label">Total Price (Sales)</div>
+              <div class="kpi-value text-primary tabular-nums mt-1">
+                PKR {{ pageTotalSales | number:'1.2-2' }}
+              </div>
+              <div class="kpi-subtext mt-1">Net billed revenue</div>
+            </div>
+            <div class="kpi-icon bg-blue-soft text-primary">
+              <i class="ri-funds-line"></i>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="col-sm-6 col-xl-3">
-      <div class="card border-0 shadow-sm h-100"
-           [ngClass]="pageTotalProfit >= 0 ? 'kpi-card-profit-positive' : 'kpi-card-profit-negative'">
-        <div class="card-body py-3">
-          <div class="d-flex justify-content-between align-items-center">
-            <span class="small fw-semibold text-uppercase opacity-75">Net Profit</span>
-            <span class="badge bg-light text-dark fw-bold">
+      <div class="card kpi-card border-0 shadow-sm h-100"
+           [ngClass]="pageTotalProfit >= 0 ? 'kpi-profit-positive' : 'kpi-profit-negative'">
+        <div class="card-body p-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="kpi-label text-white-50">Net Profit</span>
+            <span class="badge rounded-pill bg-white text-dark fw-bold px-2 py-1">
               {{ pageMarginPercent | number:'1.1-1' }}% Margin
             </span>
           </div>
-          <div class="fs-4 fw-bold mt-1">PKR {{ pageTotalProfit | number:'1.2-2' }}</div>
-          <div class="small opacity-75 mt-1">Total profit earned</div>
+          <div class="kpi-value text-white tabular-nums mt-1">
+            PKR {{ pageTotalProfit | number:'1.2-2' }}
+          </div>
+          <div class="kpi-subtext text-white-50 mt-1">Total profit earned</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- PROFIT MARGIN TABLE (Grouped by Issue Date) -->
-  <div class="card shadow-sm border-0">
+  <!-- PROFIT MARGIN TABLE -->
+  <div class="card report-card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+      <span class="fw-bold text-dark">
+        <i class="ri-table-line text-primary me-2"></i>Daily Profit Breakdown
+      </span>
+      <span class="badge bg-light text-secondary border fw-medium">
+        Showing {{ profitReportList.length }} {{ profitReportList.length === 1 ? 'record' : 'records' }}
+      </span>
+    </div>
+
     <div class="card-body p-0">
       <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle mb-0">
-          <thead class="bg-table-head text-center">
+        <table class="table report-table align-middle mb-0">
+          <thead>
             <tr>
-              <th style="width: 70px;">Sr #</th>
-              <th>Issue Date</th>
-              <th>Total Bills</th>
+              <th class="text-center" style="width: 70px;">Sr #</th>
+              <th class="text-center">Issue Date</th>
+              <th class="text-center">Total Bills</th>
               <th class="text-end">Total Price (PKR)</th>
               <th class="text-end">Profit (PKR)</th>
-              <th style="width: 110px;">Margin %</th>
-              <th style="width: 115px;">Action</th>
+              <th class="text-center" style="width: 120px;">Margin %</th>
+              <th class="text-center" style="width: 130px;">Action</th>
             </tr>
           </thead>
 
           <tbody>
             <tr *ngIf="isSearching">
-              <td colspan="7" class="text-center py-4 text-muted">
+              <td colspan="7" class="text-center py-5 text-muted">
+                <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
                 Loading profit margin report...
               </td>
             </tr>
 
             <tr *ngIf="!isSearching && profitReportList.length === 0">
-              <td colspan="7" class="text-center py-4 text-muted">
-                No records found for the selected date range.
+              <td colspan="7" class="text-center py-5">
+                <i class="ri-inbox-2-line fs-2 text-muted d-block mb-2"></i>
+                <div class="fw-semibold text-secondary">No records found</div>
+                <small class="text-muted">Try adjusting your date range or selecting a different preset.</small>
               </td>
             </tr>
 
-            <tr *ngFor="let item of profitReportList; let i = index">
-              <td class="text-center text-muted">
+            <tr *ngFor="let item of profitReportList; let i = index" class="data-row">
+              <td class="text-center text-muted fw-medium">
                 {{ item.srNo || (pageNo - 1) * pageSize + i + 1 }}
               </td>
-              <td class="text-center fw-semibold">{{ item.issueDate | date: 'dd/MM/yyyy' }}</td>
-              <td class="text-center fw-medium">{{ item.totalBill }}</td>
-              <td class="text-end">{{ item.totalPrice | number:'1.2-2' }}</td>
-              <td class="text-end fw-bold"
+              <td class="text-center fw-semibold text-dark">
+                {{ item.issueDate | date: 'dd/MM/yyyy' }}
+              </td>
+              <td class="text-center">
+                <span class="badge bg-light text-dark border px-2 py-1 fw-semibold">
+                  {{ item.totalBill }}
+                </span>
+              </td>
+              <td class="text-end fw-medium text-dark tabular-nums">
+                {{ item.totalPrice | number:'1.2-2' }}
+              </td>
+              <td class="text-end fw-bold tabular-nums"
                   [ngClass]="item.profit >= 0 ? 'text-success' : 'text-danger'">
                 {{ item.profit | number:'1.2-2' }}
               </td>
-              <td class="text-center fw-semibold"
-                  [ngClass]="item.profit >= 0 ? 'text-success' : 'text-danger'">
-                {{ getRowMarginPercent(item) | number:'1.1-1' }}%
+              <td class="text-center">
+                <span class="margin-pill"
+                      [ngClass]="item.profit >= 0 ? 'margin-pill-pos' : 'margin-pill-neg'">
+                  {{ getRowMarginPercent(item) | number:'1.1-1' }}%
+                </span>
               </td>
               <td class="text-center">
+                <!-- ALWAYS-VISIBLE ACTION BUTTON -->
                 <button type="button"
-                        class="btn btn-sm btn-soft-primary fw-medium"
+                        class="btn btn-sm btn-action-details"
                         title="View Bill-by-Bill Profit Details"
                         (click)="viewDateDetails(item.issueDate)">
-                  <i class="ri-eye-line align-middle me-1"></i> Details
+                  <i class="ri-eye-line me-1"></i>Details
                 </button>
               </td>
             </tr>
           </tbody>
 
           <tfoot *ngIf="profitReportList.length > 0">
-            <tr class="table-light fw-bold">
-              <td colspan="2" class="text-end">Total:</td>
-              <td class="text-center">{{ pageTotalBills }}</td>
-              <td class="text-end">{{ pageTotalSales | number:'1.2-2' }}</td>
-              <td class="text-end" [ngClass]="pageTotalProfit >= 0 ? 'text-success' : 'text-danger'">
+            <tr class="table-summary-row fw-bold">
+              <td colspan="2" class="text-end text-uppercase small text-secondary">Page Total:</td>
+              <td class="text-center text-dark">{{ pageTotalBills }}</td>
+              <td class="text-end text-dark tabular-nums">{{ pageTotalSales | number:'1.2-2' }}</td>
+              <td class="text-end tabular-nums"
+                  [ngClass]="pageTotalProfit >= 0 ? 'text-success' : 'text-danger'">
                 {{ pageTotalProfit | number:'1.2-2' }}
               </td>
-              <td class="text-center" [ngClass]="pageTotalProfit >= 0 ? 'text-success' : 'text-danger'">
-                {{ pageMarginPercent | number:'1.1-1' }}%
+              <td class="text-center">
+                <span class="margin-pill"
+                      [ngClass]="pageTotalProfit >= 0 ? 'margin-pill-pos' : 'margin-pill-neg'">
+                  {{ pageMarginPercent | number:'1.1-1' }}%
+                </span>
               </td>
               <td></td>
             </tr>
@@ -217,7 +287,8 @@
     </div>
 
     <!-- PAGINATION FOOTER -->
-    <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2" *ngIf="totalItems > 0">
+    <div class="card-footer bg-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2"
+         *ngIf="totalItems > 0">
       <div class="d-flex align-items-center gap-2 text-muted small">
         <span>
           Page <strong>{{ pageNo }}</strong> of <strong>{{ totalPages }}</strong>
@@ -229,6 +300,7 @@
                 (change)="onPageSizeChange()">
           <option [ngValue]="10">10 / page</option>
           <option [ngValue]="20">20 / page</option>
+          <option [ngValue]="31">31 / page</option>
           <option [ngValue]="50">50 / page</option>
           <option [ngValue]="100">100 / page</option>
         </select>
@@ -262,3 +334,4 @@
       </div>
     </div>
   </div>
+</div>

@@ -741,4 +741,40 @@ export class SearchReportComponent {
       this.cdr.detectChanges();
     }
   }
+  // Add this property near pageNo / totalItems:
+  jumpPageInput: number | null = null;
+
+  // Add these pagination getters & jump method:
+  get totalPages(): number {
+    if (this.totalItems <= 0) return 1;
+    return Math.ceil(this.totalItems / this.pageSize);
+  }
+
+  get visiblePages(): (number | '...')[] {
+    const total = this.totalPages;
+    const current = this.pageNo;
+
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+
+    if (current <= 4) {
+      return [1, 2, 3, 4, 5, '...', total];
+    }
+
+    if (current >= total - 3) {
+      return [1, '...', total - 4, total - 3, total - 2, total - 1, total];
+    }
+
+    return [1, '...', current - 1, current, current + 1, '...', total];
+  }
+
+  jumpToPage(): void {
+    if (this.jumpPageInput == null) return;
+    const target = Math.min(Math.max(1, Math.floor(Number(this.jumpPageInput))), this.totalPages);
+    this.jumpPageInput = target;
+    if (target !== this.pageNo) {
+      this.getNextPage(target);
+    }
+  }
 }
