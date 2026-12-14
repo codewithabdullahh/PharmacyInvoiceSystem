@@ -197,8 +197,19 @@
     color: #1e293b;
   }
 
-  .invoice-table tbody tr:nth-child(even) {
+  .invoice-table tbody tr.product-item-row:nth-child(even) {
     background-color: #f8fafc;
+  }
+
+  .invoice-table tbody tr.company-group-row td {
+    background-color: #e2e8f0;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    padding: 6px 8px;
+    border: 1px solid #94a3b8;
+    text-transform: uppercase;
   }
 
 .table-summary-row td {
@@ -343,9 +354,9 @@
     width: 105px;
   }
 
-  /* Keep 10-column table readable via horizontal touch scroll */
+  /* Keep 9-column table readable via horizontal touch scroll */
   .invoice-table {
-    min-width: 660px;
+    min-width: 600px;
   }
 
   /* Show Totals above Terms on mobile */

@@ -1,11 +1,29 @@
 <div class="pos-excel-wrapper mt-2">
-  <!-- TOP EXCEL BANNER -->
-  <div class="pos-banner d-flex justify-content-between align-items-center px-3 py-2">
+  <!-- TOP POS BANNER -->
+  <div class="pos-banner d-flex flex-wrap justify-content-between align-items-center px-3 py-2 gap-2">
     <div class="d-flex align-items-center gap-2">
-      <i class="ri-file-list-3-line fs-5"></i>
-      <span class="fw-bold tracking-wide">POS BILLING SCREEN</span>
+      <div class="pos-banner-icon">
+        <i class="ri-file-list-3-line"></i>
+      </div>
+      <div>
+        <div class="fw-bold tracking-wide lh-1">POS BILLING SHEET</div>
+        <small class="pos-banner-sub">Fast Keyboard Grid • Auto-Expanding Rows</small>
+      </div>
     </div>
-    <span class="badge bg-warning text-dark fw-semibold" *ngIf="isUpdate">EDIT MODE</span>
+
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-none d-lg-flex align-items-center gap-2 pos-shortcut-bar">
+        <span><kbd>Enter</kbd> Next Cell</span>
+        <span><kbd>↑</kbd><kbd>↓</kbd> Browse Items</span>
+        <span><kbd>Esc</kbd> Close List</span>
+      </div>
+      <span class="pos-mode-pill mode-edit" *ngIf="isUpdate">
+        <i class="ri-edit-2-line me-1"></i>EDIT MODE
+      </span>
+      <span class="pos-mode-pill mode-new" *ngIf="!isUpdate">
+        <i class="ri-add-circle-line me-1"></i>NEW INVOICE
+      </span>
+    </div>
   </div>
 
   <!-- CUSTOMER SHEET HEADER -->
@@ -13,8 +31,10 @@
     <table class="table table-bordered excel-meta-table mb-0">
       <tbody>
         <tr>
-          <td class="excel-label" style="width: 13%;">Customer Code <span class="text-danger">*</span></td>
-          <td class="excel-input-cell" style="width: 20%;"
+          <td class="excel-label" style="width: 13%;">
+            Customer Code <span class="text-danger">*</span>
+          </td>
+          <td class="excel-input-cell" style="width: 21%;"
               [class.cell-invalid]="submitted && customerForm.controls['customerId'].errors">
             <ng-select [items]="customerResponse"
                        bindLabel="customerCode"
@@ -28,32 +48,36 @@
             </ng-select>
           </td>
 
-          <td class="excel-label" style="width: 13%;">Customer Name <span class="text-danger">*</span></td>
-          <td class="excel-input-cell" style="width: 24%;"
+          <td class="excel-label" style="width: 13%;">
+            Customer Name <span class="text-danger">*</span>
+          </td>
+          <td class="excel-input-cell" style="width: 25%;"
               [class.cell-invalid]="submitted && customerForm.controls['customerName'].errors">
             <input type="text"
-                   class="excel-cell-input"
-                   placeholder="Enter Customer Name"
+                   class="excel-cell-input fw-medium"
+                   placeholder="Auto-filled on code select"
                    formControlName="customerName">
           </td>
 
-          <td class="excel-label" style="width: 11%;">Total Items</td>
-          <td class="excel-readonly-cell text-end fw-bold" style="width: 19%;">
+          <td class="excel-label" style="width: 11%;">Line Items</td>
+          <td class="excel-readonly-cell text-end fw-bold text-primary-emphasis" style="width: 17%;">
             {{ validItemCount }}
           </td>
         </tr>
         <tr>
-          <td class="excel-label">Address <span class="text-danger">*</span></td>
+          <td class="excel-label">
+            Address <span class="text-danger">*</span>
+          </td>
           <td colspan="3" class="excel-input-cell"
               [class.cell-invalid]="submitted && customerForm.controls['customerAddress'].errors">
             <input type="text"
                    class="excel-cell-input"
-                   placeholder="Enter Customer Address"
+                   placeholder="Customer billing address"
                    formControlName="customerAddress">
           </td>
 
-          <td class="excel-label">Total Qty</td>
-          <td class="excel-readonly-cell text-end fw-bold">
+          <td class="excel-label">Total Units</td>
+          <td class="excel-readonly-cell text-end fw-bold text-primary-emphasis">
             {{ totalQuantity }}
           </td>
         </tr>
@@ -61,28 +85,29 @@
     </table>
   </form>
 
-  <!-- EXCEL PRODUCT BILLING GRID (10 INITIAL ROWS + AUTO-APPEND) -->
+  <!-- EXCEL PRODUCT BILLING GRID -->
   <div class="table-responsive excel-grid-container">
     <table class="table table-bordered excel-grid-table mb-0">
       <thead>
         <tr class="text-center">
-          <th style="width: 38px;">#</th>
-          <th style="width: 155px;">Company <span class="text-warning">*</span></th>
-          <th style="min-width: 210px;">Product Name (Canvas) <span class="text-warning">*</span></th>
-          <th style="width: 90px;">Pack</th>
-          <th style="width: 75px;">Qty <span class="text-warning">*</span></th>
-          <th style="width: 90px;">Retail</th>
-          <th style="width: 90px;">Purchase</th>
-          <th style="width: 95px;">Retail/Net</th>
-          <th style="width: 72px;">Disc %</th>
+          <th style="width: 40px;">#</th>
+          <th style="width: 165px;">Company <span class="text-warning">*</span></th>
+          <th style="min-width: 225px;">Product Name <span class="text-warning">*</span></th>
+          <th style="width: 88px;">Pack</th>
+          <th style="width: 76px;">Qty <span class="text-warning">*</span></th>
+          <th style="width: 88px;">Retail</th>
+          <th style="width: 88px;">Purchase</th>
+          <th style="width: 92px;">Net Rate</th>
+          <th style="width: 78px;">Disc %</th>
           <th style="width: 72px;">Bonus</th>
-          <th style="width: 110px;">Amount</th>
-          <th style="width: 44px;">Del</th>
+          <th style="width: 115px;">Amount</th>
+          <th style="width: 42px;">Del</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let row of gridRows; let i = index"
             [class.active-excel-row]="activeRowIndex === i"
+            [class.row-populated]="isRowStarted(row)"
             (click)="activeRowIndex = i">
           <!-- Row Index -->
           <td class="excel-row-num text-center fw-semibold">{{ i + 1 }}</td>
@@ -96,7 +121,7 @@
                        bindValue="companyId"
                        [(ngModel)]="row.companyId"
                        [ngModelOptions]="{standalone: true}"
-                       placeholder="Company..."
+                       placeholder="Select..."
                        [clearable]="false"
                        [appendTo]="'body'"
                        class="excel-ng-select"
@@ -110,18 +135,18 @@
             <div class="d-flex align-items-center">
               <input type="text"
                      class="excel-cell-input fw-semibold"
-                     placeholder="Click or type to search..."
+                     placeholder="Search product..."
                      [value]="(isProductCanvasOpen && activeRowIndex === i) ? productSearchText : getRowProductDisplay(row)"
                      (focus)="openProductCanvasForRow(i, false)"
                      (click)="openProductCanvasForRow(i, false)"
                      (input)="onRowProductInput(i, $event)"
                      (keydown)="onProductKeyDown($event)">
               <button type="button"
-                      class="btn btn-link btn-sm p-0 px-1 text-primary"
+                      class="btn btn-link btn-sm p-0 px-2 text-primary opacity-75"
                       tabindex="-1"
                       title="Open Product List"
                       (click)="openProductCanvasForRow(i, false)">
-                <i class="ri-search-line"></i>
+                <i class="ri-search-2-line"></i>
               </button>
             </div>
           </td>
@@ -130,7 +155,7 @@
           <td class="excel-input-cell"
               [class.cell-invalid]="gridSubmitted && isRowStarted(row) && !row.pack">
             <input type="text"
-                   class="excel-cell-input text-center"
+                   class="excel-cell-input text-center text-secondary"
                    [(ngModel)]="row.pack"
                    [ngModelOptions]="{standalone: true}"
                    (keydown.enter)="focusRowField(i, 'qty')">
@@ -150,7 +175,7 @@
                    (keydown.enter)="focusRowField(i, 'discount')">
           </td>
 
-          <!-- Retail Prize -->
+          <!-- Retail Price -->
           <td class="excel-input-cell"
               [class.cell-invalid]="gridSubmitted && isRowStarted(row) && (row.retailPrize === '' || row.retailPrize === null)">
             <input type="number"
@@ -161,7 +186,7 @@
                    (keydown.enter)="focusRowField(i, 'discount')">
           </td>
 
-          <!-- Purchase Prize -->
+          <!-- Purchase Price -->
           <td class="excel-input-cell"
               [class.cell-invalid]="gridSubmitted && isRowStarted(row) && (row.purchasePrize === '' || row.purchasePrize === null)">
             <input type="number"
@@ -176,25 +201,28 @@
           <td class="excel-input-cell"
               [class.cell-invalid]="gridSubmitted && isRowStarted(row) && (row.retail_Net === '' || row.retail_Net === null)">
             <input type="number"
-                   class="excel-cell-input text-end"
+                   class="excel-cell-input text-end fw-medium"
                    [(ngModel)]="row.retail_Net"
                    [ngModelOptions]="{standalone: true}"
                    (ngModelChange)="recalculateRow(row)"
                    (keydown.enter)="focusRowField(i, 'discount')">
           </td>
 
-          <!-- Discount % -->
+          <!-- Discount % (Immediate 0-100 Validation) -->
           <td class="excel-input-cell"
               [class.cell-invalid]="gridSubmitted && isRowStarted(row) && (row.discount < 0 || row.discount > 100)">
-            <input type="number"
-                   #discountCellInput
-                   class="excel-cell-input text-end"
-                   min="0"
-                   max="100"
-                   [(ngModel)]="row.discount"
-                   [ngModelOptions]="{standalone: true}"
-                   (ngModelChange)="recalculateRow(row)"
-                   (keydown.enter)="focusRowField(i, 'bonus')">
+            <div class="d-flex align-items-center pe-1">
+              <input type="number"
+                     #discountCellInput
+                     class="excel-cell-input text-end pe-1"
+                     min="0"
+                     max="100"
+                     [ngModel]="row.discount"
+                     [ngModelOptions]="{standalone: true}"
+                     (input)="onDiscountInput(row, $event)"
+                     (keydown.enter)="focusRowField(i, 'bonus')">
+              <span class="cell-unit-suffix">%</span>
+            </div>
           </td>
 
           <!-- Bonus -->
@@ -211,14 +239,14 @@
           </td>
 
           <!-- Calculated Amount -->
-          <td class="excel-readonly-cell text-end fw-bold">
+          <td class="excel-amount-cell text-end fw-bold">
             {{ (row.amount || 0) | number:'1.2-2' }}
           </td>
 
           <!-- Delete Row -->
-          <td class="text-center align-middle p-0 bg-white">
+          <td class="text-center align-middle p-0 row-action-cell">
             <button type="button"
-                    class="btn btn-link btn-sm text-danger p-0"
+                    class="btn-row-delete"
                     tabindex="-1"
                     title="Delete Row"
                     (click)="removeGridRow(i)">
@@ -230,37 +258,38 @@
     </table>
   </div>
 
-  <!-- EXCEL SUMMARY & DESKTOP ACTION BAR -->
-  <div class="row g-0 border border-top-0 bg-white">
-    <div class="col-md-7 p-2 d-flex flex-column justify-content-between border-end">
-      <div>
-        <small class="text-muted fst-italic">
-          Tip: Yellow cells are editable. Press <strong>Enter</strong> to move across cells — extra rows append automatically as you fill the sheet.
-        </small>
+  <!-- FOOTER SUMMARY & POS ACTION BAR -->
+  <div class="pos-footer-bar row g-0 border-top">
+    <div class="col-md-7 p-3 d-flex flex-column justify-content-between border-end">
+      <div class="d-flex align-items-center gap-2 text-muted small">
+        <i class="ri-information-line text-primary fs-6"></i>
+        <span>
+          Active row highlights in warm ivory. Maximum line discount is <strong>100%</strong>.
+        </span>
       </div>
 
-      <!-- DESKTOP FLAT ACTION BUTTONS -->
-      <div class="d-flex flex-wrap gap-2 mt-3">
+      <!-- ACTION BUTTONS -->
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
         <button type="button"
-                class="desktop-action-btn btn-save-sale"
+                class="pos-btn pos-btn-save"
                 (click)="save()"
                 [disabled]="isSubmitting">
-          <i class="ri-save-3-line me-1"></i>
-          {{ isSubmitting ? 'Processing...' : (isUpdate ? 'Update Sale' : 'Save Sale') }}
+          <i class="ri-check-double-line me-1"></i>
+          {{ isSubmitting ? 'Saving Invoice...' : (isUpdate ? 'Update Invoice' : 'Save Invoice') }}
         </button>
 
         <button type="button"
-                class="desktop-action-btn btn-clear-form"
-                (click)="clearAllForm()"
+                class="pos-btn pos-btn-clear"
+                (click)="openClearConfirmModal()"
                 [disabled]="isSubmitting">
           <i class="ri-refresh-line me-1"></i>
-          Clear Form
+          Clear Sheet
         </button>
       </div>
     </div>
 
-    <!-- RIGHT-ALIGNED TOTALS BLOCK -->
-    <div class="col-md-5">
+    <!-- RIGHT-ALIGNED TOTALS CARD -->
+    <div class="col-md-5 bg-white">
       <table class="table table-bordered excel-summary-table mb-0">
         <tbody>
           <tr>
@@ -275,6 +304,14 @@
             <td class="excel-grand-label text-end">GRAND TOTAL:</td>
             <td class="excel-grand-val text-end">{{ grandTotal | number:'1.2-2' }}</td>
           </tr>
+          <tr>
+            <td class="excel-profit-label text-end">Total Profit:</td>
+            <td class="excel-profit-val text-end"
+                [class.profit-positive]="totalProfit >= 0"
+                [class.profit-negative]="totalProfit < 0">
+              {{ totalProfit | number:'1.2-2' }}
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -288,20 +325,30 @@
      [class.show]="isProductCanvasOpen"
      [style.visibility]="isProductCanvasOpen ? 'visible' : 'hidden'"
      tabindex="-1">
-  <div class="offcanvas-header bg-navy text-white py-3">
-    <h5 class="offcanvas-title mb-0">Select Product (Row #{{ activeRowIndex + 1 }})</h5>
+  <div class="offcanvas-header bg-navy text-white py-3 px-3">
+    <div>
+      <h5 class="offcanvas-title mb-0 fs-6 fw-bold">
+        Select Product • Row #{{ activeRowIndex + 1 }}
+      </h5>
+      <small class="text-white-50" *ngIf="activeCompanyName">{{ activeCompanyName }}</small>
+    </div>
     <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="closeProductCanvas()"></button>
   </div>
 
   <div class="offcanvas-body d-flex flex-column p-0">
     <div class="p-3 border-bottom bg-light">
-      <input type="text"
-             #productSearchInput
-             class="form-control"
-             placeholder="Search product name or pack..."
-             [(ngModel)]="productSearchText"
-             (ngModelChange)="onProductSearchChange()"
-             (keydown)="onProductKeyDown($event)">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-white border-end-0 text-muted">
+          <i class="ri-search-line"></i>
+        </span>
+        <input type="text"
+               #productSearchInput
+               class="form-control border-start-0 ps-0"
+               placeholder="Filter by product name or pack..."
+               [(ngModel)]="productSearchText"
+               (ngModelChange)="onProductSearchChange()"
+               (keydown)="onProductKeyDown($event)">
+      </div>
     </div>
 
     <div class="list-group list-group-flush flex-grow-1 overflow-auto">
@@ -312,14 +359,14 @@
               [class.active]="idx === highlightedProductIndex"
               (mouseenter)="highlightedProductIndex = idx"
               (click)="selectProductFromCanvas(item)">
-        <div>
+        <div class="pe-2">
           <div class="fw-semibold">{{ item.productName }}</div>
           <small [class.text-white-50]="idx === highlightedProductIndex"
                  [class.text-muted]="idx !== highlightedProductIndex">
             Pack: {{ item.pack }}
           </small>
         </div>
-        <div class="text-end">
+        <div class="text-end text-nowrap">
           <div class="fw-bold">Net: {{ item.retail_Net }}</div>
           <small [class.text-white-50]="idx === highlightedProductIndex"
                  [class.text-muted]="idx !== highlightedProductIndex">
@@ -329,8 +376,55 @@
       </button>
 
       <div *ngIf="filteredProducts.length === 0" class="text-center text-muted py-5">
+        <i class="ri-inbox-line fs-2 d-block mb-1 opacity-50"></i>
         No matching products found.
       </div>
+    </div>
+
+    <div class="px-3 py-2 bg-light border-top d-flex justify-content-between small text-muted">
+      <span><strong>↑↓</strong> Navigate</span>
+      <span><strong>Enter</strong> Select</span>
+      <span><strong>Esc</strong> Close</span>
+    </div>
+  </div>
+</div>
+
+<!-- CLEAR SHEET CONFIRMATION MODAL -->
+<div class="pos-modal-overlay"
+     *ngIf="isClearModalOpen"
+     (click)="closeClearConfirmModal()">
+  <div class="pos-confirm-modal"
+       role="dialog"
+       aria-modal="true"
+       (click)="$event.stopPropagation()">
+    <div class="pos-confirm-header d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <div class="confirm-icon-warn">
+          <i class="ri-error-warning-line"></i>
+        </div>
+        <h5 class="fw-bold mb-0 fs-6 text-dark">Clear Billing Sheet?</h5>
+      </div>
+      <button type="button"
+              class="btn-close"
+              aria-label="Close"
+              (click)="closeClearConfirmModal()"></button>
+    </div>
+
+    <div class="pos-confirm-body text-secondary">
+      Are you sure you want to clear the entire sheet? All selected customer details and entered product rows will be removed.
+    </div>
+
+    <div class="pos-confirm-footer d-flex justify-content-end gap-2">
+      <button type="button"
+              class="pos-btn pos-btn-cancel"
+              (click)="closeClearConfirmModal()">
+        No, Keep Data
+      </button>
+      <button type="button"
+              class="pos-btn pos-btn-confirm-danger"
+              (click)="confirmClearSheet()">
+        <i class="ri-delete-bin-6-line me-1"></i>Yes, Clear
+      </button>
     </div>
   </div>
 </div>

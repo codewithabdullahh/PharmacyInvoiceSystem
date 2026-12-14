@@ -6,9 +6,26 @@ import { ActivatedRoute } from '@angular/router';
 import { ReportData } from '../Model/report';
 import { NotificationService } from '../Services/notification.service';
 
+export interface IndexedReportItem extends ReportData {
+  serialNo: number;
+}
+
+export interface CompanyGroup {
+  companyName: string;
+  items: IndexedReportItem[];
+  subTotalQuantity: number;
+  subTotalBonus: number;
+  subTotalAmount: number;
+}
+
+interface PaginatedRenderRow {
+  type: 'group' | 'item';
+  companyName?: string;
+  item?: IndexedReportItem;
+}
+
 interface BillPageChunk {
-  rows: ReportData[];
-  startIdx: number;
+  rows: PaginatedRenderRow[];
   isFirst: boolean;
   includeSummary: boolean;
 }
@@ -21,6 +38,7 @@ interface BillPageChunk {
 export class ViewBillComponent {
   reportDataRespone: ReportData[] = [];
   isDownloading: boolean = false;
+  isThermalDownloading: boolean = false;
 
   constructor(
     private reportService: ReportService,
@@ -45,6 +63,38 @@ export class ViewBillComponent {
         this.notificationService.excpetionHandle(err);
       }
     });
+  }
+
+  get groupedReportData(): CompanyGroup[] {
+    const groupMap = new Map<string, ReportData[]>();
+
+    for (const item of this.reportDataRespone) {
+      const key = (item.companyName || 'General').trim();
+      if (!groupMap.has(key)) {
+        groupMap.set(key, []);
+      }
+      groupMap.get(key)!.push(item);
+    }
+
+    let serialCounter = 1;
+    const groups: CompanyGroup[] = [];
+
+    groupMap.forEach((items, companyName) => {
+      const indexedItems: IndexedReportItem[] = items.map(item => ({
+        ...item,
+        serialNo: serialCounter++
+      }));
+
+      groups.push({
+        companyName,
+        items: indexedItems,
+        subTotalQuantity: indexedItems.reduce((sum, i) => sum + (Number(i.quantity) || 0), 0),
+        subTotalBonus: indexedItems.reduce((sum, i) => sum + (Number(i.bonus) || 0), 0),
+        subTotalAmount: indexedItems.reduce((sum, i) => sum + (Number(i.amount) || 0), 0)
+      });
+    });
+
+    return groups;
   }
 
   get totalQuantity(): number {
@@ -99,7 +149,17 @@ export class ViewBillComponent {
       .items-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
       .items-table th { background: #0f172a; color: #fff; font-weight: 600; font-size: 11px; padding: 5px 5px; border: 1px solid #0f172a; text-align: left; white-space: nowrap; }
       .items-table td { padding: 4.5px 5px; border: 1px solid #cbd5e1; font-size: 11.5px; line-height: 1.3; color: #1e293b; }
-      .items-table tbody tr:nth-child(even) { background: #f8fafc; }
+      .items-table tbody tr.item-row:nth-child(even) { background: #f8fafc; }
+      .group-row td {
+        background: #e2e8f0 !important;
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 11.5px;
+        letter-spacing: 0.3px;
+        padding: 5px 7px;
+        border: 1px solid #94a3b8;
+        text-transform: uppercase;
+      }
       .sum-row td { background: #f1f5f9; font-size: 11.5px; padding: 5px 5px; }
       .tc { text-align: center !important; }
       .tr { text-align: right !important; }
@@ -124,6 +184,7 @@ export class ViewBillComponent {
 
   private buildPaginatedInvoiceHtml(): string {
     const items = this.reportDataRespone;
+    const groups = this.groupedReportData;
     const first = items[0];
 
     const esc = (v: any) =>
@@ -136,6 +197,38 @@ export class ViewBillComponent {
       return isNaN(dt.getTime())
         ? String(d)
         : `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+    };
+
+    const flatRenderRows: PaginatedRenderRow[] = [];
+    for (const grp of groups) {
+      flatRenderRows.push({ type: 'group', companyName: grp.companyName });
+      for (const item of grp.items) {
+        flatRenderRows.push({ type: 'item', item });
+      }
+    }
+
+    const renderRowHtml = (row: PaginatedRenderRow): string => {
+      if (row.type === 'group') {
+        return `
+          <tr class="group-row">
+            <td colspan="9">${esc(row.companyName)}</td>
+          </tr>
+        `;
+      }
+      const r = row.item!;
+      return `
+        <tr class="item-row">
+          <td class="tc muted">${r.serialNo}</td>
+          <td class="bold">${esc(r.productName)}</td>
+          <td class="tc">${esc(r.pack)}</td>
+          <td class="tc bold">${r.quantity ?? ''}</td>
+          <td class="tc">${r.bonus || '-'}</td>
+          <td class="tr">${fmtNum(r.retailPrize)}</td>
+          <td class="tr">${fmtNum(r.retail_Net)}</td>
+          <td class="tc">${r.discount ?? 0}%</td>
+          <td class="tr bold">${fmtNum(r.amount)}</td>
+        </tr>
+      `;
     };
 
     const firstHeaderHtml = `
@@ -195,22 +288,8 @@ export class ViewBillComponent {
       </div>
     `;
 
-    const allRowsHtml = items.map((r, rIdx) => `
-      <tr>
-        <td class="tc muted">${rIdx + 1}</td>
-        <td>${esc(r.companyName)}</td>
-        <td class="bold">${esc(r.productName)}</td>
-        <td class="tc">${esc(r.pack)}</td>
-        <td class="tc bold">${r.quantity ?? ''}</td>
-        <td class="tc">${r.bonus || '-'}</td>
-        <td class="tr">${fmtNum(r.retailPrize)}</td>
-        <td class="tr">${fmtNum(r.retail_Net)}</td>
-        <td class="tc">${r.discount ?? 0}%</td>
-        <td class="tr bold">${fmtNum(r.amount)}</td>
-      </tr>
-    `).join('');
+    const allRowsHtml = flatRenderRows.map(renderRowHtml).join('');
 
-    // Measure exact rendered heights in an offscreen A4 container matching print CSS
     const measureHost = document.createElement('div');
     measureHost.style.position = 'fixed';
     measureHost.style.left = '-9999px';
@@ -225,7 +304,6 @@ export class ViewBillComponent {
           <thead id="m-thead">
             <tr>
               <th class="tc" style="width:32px">#</th>
-              <th>Company</th>
               <th>Product Name</th>
               <th class="tc">Pack</th>
               <th class="tc">Qty</th>
@@ -239,7 +317,7 @@ export class ViewBillComponent {
           <tbody id="m-tbody">${allRowsHtml}</tbody>
           <tfoot id="m-tfoot">
             <tr class="sum-row">
-              <td colspan="4" class="tr bold">Total Units:</td>
+              <td colspan="3" class="tr bold">Total Units:</td>
               <td class="tc bold">${this.totalQuantity}</td>
               <td class="tc bold">${this.totalBonus || '-'}</td>
               <td colspan="3" class="tr bold">Sub Total:</td>
@@ -262,52 +340,53 @@ export class ViewBillComponent {
 
     measureHost.remove();
 
-    // A4 inner height = 276.5mm ≈ 1045px (1040px safe printable area)
     const maxSinglePageHeight = 1040;
     const totalRowsH = rowHeights.reduce((sum, h) => sum + h, 0);
     const singlePageTotalH = firstHeaderH + theadH + totalRowsH + tfootH + summaryH;
 
     let chunks: BillPageChunk[] = [];
 
-    // Fast path: if entire bill (e.g., 20–25 rows) fits on 1 page, keep it on 1 page without page footer
     if (singlePageTotalH <= maxSinglePageHeight) {
       chunks = [
         {
-          rows: items,
-          startIdx: 0,
+          rows: flatRenderRows,
           isFirst: true,
           includeSummary: true
         }
       ];
     } else {
-      // Multi-page path: reserve 24px at bottom of each page for "Page X of Y"
       const footerBarH = 24;
       const maxMultiPageHeight = maxSinglePageHeight - footerBarH;
 
-      let currentRows: ReportData[] = [];
-      let currentStartIdx = 0;
+      let currentRows: PaginatedRenderRow[] = [];
       let isFirst = true;
       let usedHeight = firstHeaderH + theadH;
 
-      for (let i = 0; i < items.length; i++) {
+      for (let i = 0; i < flatRenderRows.length; i++) {
+        const currentRow = flatRenderRows[i];
         const rH = rowHeights[i] || 24.5;
-        if (currentRows.length > 0 && usedHeight + rH > maxMultiPageHeight) {
-          chunks.push({ rows: currentRows, startIdx: currentStartIdx, isFirst, includeSummary: false });
+
+        const nextRowH =
+          currentRow.type === 'group' && i + 1 < flatRenderRows.length
+            ? (rowHeights[i + 1] || 24.5)
+            : 0;
+
+        if (currentRows.length > 0 && usedHeight + rH + nextRowH > maxMultiPageHeight) {
+          chunks.push({ rows: currentRows, isFirst, includeSummary: false });
           currentRows = [];
-          currentStartIdx = i;
           isFirst = false;
           usedHeight = contHeaderH + theadH;
         }
-        currentRows.push(items[i]);
+
+        currentRows.push(currentRow);
         usedHeight += rH;
       }
 
-      // Ensure Sub Total + Grand Total + Signatures never clip at the bottom of the last page
       if (usedHeight + tfootH + summaryH <= maxMultiPageHeight) {
-        chunks.push({ rows: currentRows, startIdx: currentStartIdx, isFirst, includeSummary: true });
+        chunks.push({ rows: currentRows, isFirst, includeSummary: true });
       } else {
-        chunks.push({ rows: currentRows, startIdx: currentStartIdx, isFirst, includeSummary: false });
-        chunks.push({ rows: [], startIdx: items.length, isFirst: false, includeSummary: true });
+        chunks.push({ rows: currentRows, isFirst, includeSummary: false });
+        chunks.push({ rows: [], isFirst: false, includeSummary: true });
       }
     }
 
@@ -316,27 +395,13 @@ export class ViewBillComponent {
     return chunks.map((chunk, idx) => {
       const isLastOverall = idx === totalPages - 1;
       const topHtml = chunk.isFirst ? firstHeaderHtml : contHeaderHtml;
-
-      const rowsHtml = chunk.rows.map((r, rIdx) => `
-        <tr>
-          <td class="tc muted">${chunk.startIdx + rIdx + 1}</td>
-          <td>${esc(r.companyName)}</td>
-          <td class="bold">${esc(r.productName)}</td>
-          <td class="tc">${esc(r.pack)}</td>
-          <td class="tc bold">${r.quantity ?? ''}</td>
-          <td class="tc">${r.bonus || '-'}</td>
-          <td class="tr">${fmtNum(r.retailPrize)}</td>
-          <td class="tr">${fmtNum(r.retail_Net)}</td>
-          <td class="tc">${r.discount ?? 0}%</td>
-          <td class="tr bold">${fmtNum(r.amount)}</td>
-        </tr>
-      `).join('');
+      const rowsHtml = chunk.rows.map(renderRowHtml).join('');
 
       const tfootHtml = chunk.includeSummary
         ? `
           <tfoot>
             <tr class="sum-row">
-              <td colspan="4" class="tr bold">Total Units:</td>
+              <td colspan="3" class="tr bold">Total Units:</td>
               <td class="tc bold">${this.totalQuantity}</td>
               <td class="tc bold">${this.totalBonus || '-'}</td>
               <td colspan="3" class="tr bold">Sub Total:</td>
@@ -364,7 +429,6 @@ export class ViewBillComponent {
                 <thead>
                   <tr>
                     <th class="tc" style="width:32px">#</th>
-                    <th>Company</th>
                     <th>Product Name</th>
                     <th class="tc">Pack</th>
                     <th class="tc">Qty</th>
@@ -450,86 +514,94 @@ export class ViewBillComponent {
       iframe.contentWindow?.print();
     }, 150);
   }
-  // 1. Add this property right below `isDownloading`
-  isThermalDownloading: boolean = false;
 
-  // 2. Add these Thermal Receipt methods inside ViewBillComponent
   private getThermalStyles(): string {
     return `
-    @page { size: 80mm auto; margin: 0mm; }
-    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    body {
-      margin: 0;
-      padding: 0;
-      width: 80mm;
-      background: #ffffff;
-      color: #000000;
-      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-      font-size: 11px;
-      line-height: 1.3;
-    }
-    .thermal-sheet {
-      width: 80mm;
-      padding: 4mm 3.5mm 6mm 3.5mm;
-      background: #ffffff;
-    }
-    .t-center { text-align: center; }
-    .t-right { text-align: right; }
-    .t-left { text-align: left; }
-    .t-bold { font-weight: 700; }
-    .t-title { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; margin: 0; }
-    .t-sub { font-size: 9.5px; font-weight: 600; margin: 1px 0 4px 0; }
-    .t-badge {
-      display: inline-block;
-      border: 1px solid #000;
-      padding: 1px 8px;
-      font-size: 10px;
-      font-weight: 700;
-      margin: 2px 0 4px 0;
-    }
-    .t-dash { border-top: 1px dashed #000; margin: 5px 0; }
-    .t-solid { border-top: 1.5px solid #000; margin: 5px 0; }
-    .t-meta { font-size: 10px; line-height: 1.4; }
-    .t-meta-row { display: flex; justify-content: space-between; gap: 4px; }
-    .t-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-    .t-table th {
-      font-size: 9.5px;
-      font-weight: 700;
-      border-top: 1px solid #000;
-      border-bottom: 1px solid #000;
-      padding: 3px 2px;
-      white-space: nowrap;
-    }
-    .t-table td {
-      font-size: 10px;
-      padding: 3.5px 2px;
-      border-bottom: 1px dashed #94a3b8;
-      vertical-align: top;
-    }
-    .prod-name { font-weight: 700; font-size: 10.5px; word-break: break-word; }
-    .prod-sub { font-size: 9px; color: #333; }
-    .t-totals { margin-top: 5px; font-size: 10.5px; }
-    .t-tot-row { display: flex; justify-content: space-between; padding: 2px 0; }
-    .t-grand {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 800;
-      border-top: 1.5px solid #000;
-      border-bottom: 1.5px solid #000;
-      padding: 4px 0;
-      margin-top: 3px;
-    }
-    .t-terms { font-size: 9px; margin-top: 6px; line-height: 1.3; }
-    .t-terms ul { padding-left: 13px; margin: 2px 0 0 0; }
-    .t-sig { margin-top: 18px; display: flex; justify-content: space-between; font-size: 9px; font-weight: 600; }
-    .t-sig div { width: 45%; border-top: 1px solid #000; text-align: center; padding-top: 2px; }
-    .t-footer { text-align: center; font-size: 9.5px; font-weight: 600; margin-top: 8px; }
-  `;
+      @page { size: 80mm auto; margin: 0mm; }
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body {
+        margin: 0;
+        padding: 0;
+        width: 80mm;
+        background: #ffffff;
+        color: #000000;
+        font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+        font-size: 11px;
+        line-height: 1.3;
+      }
+      .thermal-sheet {
+        width: 80mm;
+        padding: 4mm 3.5mm 6mm 3.5mm;
+        background: #ffffff;
+      }
+      .t-center { text-align: center; }
+      .t-right { text-align: right; }
+      .t-left { text-align: left; }
+      .t-bold { font-weight: 700; }
+      .t-title { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; margin: 0; }
+      .t-sub { font-size: 9.5px; font-weight: 600; margin: 1px 0 4px 0; }
+      .t-badge {
+        display: inline-block;
+        border: 1px solid #000;
+        padding: 1px 8px;
+        font-size: 10px;
+        font-weight: 700;
+        margin: 2px 0 4px 0;
+      }
+      .t-dash { border-top: 1px dashed #000; margin: 5px 0; }
+      .t-solid { border-top: 1.5px solid #000; margin: 5px 0; }
+      .t-meta { font-size: 10px; line-height: 1.4; }
+      .t-meta-row { display: flex; justify-content: space-between; gap: 4px; }
+      .t-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+      .t-table th {
+        font-size: 9.5px;
+        font-weight: 700;
+        border-top: 1px solid #000;
+        border-bottom: 1px solid #000;
+        padding: 3px 2px;
+        white-space: nowrap;
+      }
+      .t-table td {
+        font-size: 10px;
+        padding: 3.5px 2px;
+        border-bottom: 1px dashed #94a3b8;
+        vertical-align: top;
+      }
+      .t-group-row td {
+        background: #e2e8f0 !important;
+        color: #000000;
+        font-weight: 800;
+        font-size: 10px;
+        padding: 3px 4px;
+        border-top: 1px solid #000;
+        border-bottom: 1px solid #000;
+        text-transform: uppercase;
+      }
+      .prod-name { font-weight: 700; font-size: 10.5px; word-break: break-word; }
+      .prod-sub { font-size: 9px; color: #333; }
+      .t-totals { margin-top: 5px; font-size: 10.5px; }
+      .t-tot-row { display: flex; justify-content: space-between; padding: 2px 0; }
+      .t-grand {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 800;
+        border-top: 1.5px solid #000;
+        border-bottom: 1.5px solid #000;
+        padding: 4px 0;
+        margin-top: 3px;
+      }
+      .t-terms { font-size: 9px; margin-top: 6px; line-height: 1.3; }
+      .t-terms ul { padding-left: 13px; margin: 2px 0 0 0; }
+      .t-sig { margin-top: 18px; display: flex; justify-content: space-between; font-size: 9px; font-weight: 600; }
+      .t-sig div { width: 45%; border-top: 1px solid #000; text-align: center; padding-top: 2px; }
+      .t-footer { text-align: center; font-size: 9.5px; font-weight: 600; margin-top: 8px; }
+    `;
   }
 
   private buildThermalHtml(): string {
     const items = this.reportDataRespone;
+    const groups = this.groupedReportData;
     const first = items[0];
 
     const esc = (v: any) =>
@@ -544,84 +616,93 @@ export class ViewBillComponent {
         : `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
     };
 
-    const rowsHtml = items.map((r, idx) => `
-    <tr>
-      <td class="t-left">
-        <div class="prod-name">${idx + 1}. ${esc(r.productName)}</div>
-        <div class="prod-sub">
-          ${esc(r.companyName)}${r.pack ? ' | ' + esc(r.pack) : ''} | Net: ${fmtNum(r.retail_Net)}${r.discount ? ' | Disc: ' + r.discount + '%' : ''}
-        </div>
-      </td>
-      <td class="t-center t-bold">${r.quantity ?? 0}${r.bonus ? '+' + r.bonus : ''}</td>
-      <td class="t-right t-bold">${fmtNum(r.amount)}</td>
-    </tr>
-  `).join('');
+    const groupedRowsHtml = groups.map(grp => {
+      const headerRow = `
+        <tr class="t-group-row">
+          <td colspan="3">${esc(grp.companyName)}</td>
+        </tr>
+      `;
+      const productRows = grp.items.map(r => `
+        <tr>
+          <td class="t-left">
+            <div class="prod-name">${r.serialNo}. ${esc(r.productName)}</div>
+            <div class="prod-sub">
+              ${r.pack ? esc(r.pack) + ' | ' : ''}Net: ${fmtNum(r.retail_Net)}${r.discount ? ' | Disc: ' + r.discount + '%' : ''}
+            </div>
+          </td>
+          <td class="t-center t-bold">${r.quantity ?? 0}${r.bonus ? '+' + r.bonus : ''}</td>
+          <td class="t-right t-bold">${fmtNum(r.amount)}</td>
+        </tr>
+      `).join('');
+
+      return headerRow + productRows;
+    }).join('');
 
     return `
-    <div class="thermal-sheet" id="thermalSheetContent">
-      <div class="t-center">
-        <h1 class="t-title">S.A TRADERS</h1>
-        <div class="t-sub">WHOLESALER OF HERBAL MEDICINE</div>
-        <div class="t-sub">Mobile: 0335-4651405</div>
-        <div class="t-badge">SALES INVOICE</div>
-      </div>
-
-      <div class="t-dash"></div>
-
-      <div class="t-meta">
-        <div class="t-meta-row">
-          <span><b>Date:</b> ${fmtDate(first?.createdOn)}</span>
-          <span><b>By:</b> Azeem</span>
+      <div class="thermal-sheet" id="thermalSheetContent">
+        <div class="t-center">
+          <h1 class="t-title">S.A TRADERS</h1>
+          <div class="t-sub">WHOLESALER OF HERBAL MEDICINE</div>
+          <div class="t-sub">Mobile: 0335-4651405</div>
+          <div class="t-badge">SALES INVOICE</div>
         </div>
-        <div><b>Code:</b> ${esc(first?.customerCode)}</div>
-        <div><b>Customer:</b> ${esc(first?.customerName)}</div>
-        ${first?.customerAddress ? `<div><b>Addr:</b> ${esc(first?.customerAddress)}</div>` : ''}
-      </div>
 
-      <table class="t-table">
-        <thead>
-          <tr>
-            <th class="t-left">Item / Details</th>
-            <th class="t-center">Qty+B</th>
-            <th class="t-right">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rowsHtml}
-        </tbody>
-      </table>
+        <div class="t-dash"></div>
 
-      <div class="t-totals">
-        <div class="t-tot-row">
-          <span>Total Items:</span>
-          <span class="t-bold">${items.length}</span>
+        <div class="t-meta">
+          <div class="t-meta-row">
+            <span><b>Date:</b> ${fmtDate(first?.createdOn)}</span>
+            <span><b>By:</b> Azeem</span>
+          </div>
+          <div><b>Code:</b> ${esc(first?.customerCode)}</div>
+          <div><b>Customer:</b> ${esc(first?.customerName)}</div>
+          ${first?.customerAddress ? `<div><b>Addr:</b> ${esc(first?.customerAddress)}</div>` : ''}
         </div>
-        <div class="t-tot-row">
-          <span>Total Qty / Bonus:</span>
-          <span class="t-bold">${this.totalQuantity} + ${this.totalBonus}</span>
+
+        <table class="t-table">
+          <thead>
+            <tr>
+              <th class="t-left">Item / Details</th>
+              <th class="t-center">Qty+B</th>
+              <th class="t-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${groupedRowsHtml}
+          </tbody>
+        </table>
+
+        <div class="t-totals">
+          <div class="t-tot-row">
+            <span>Total Items:</span>
+            <span class="t-bold">${items.length}</span>
+          </div>
+          <div class="t-tot-row">
+            <span>Total Qty / Bonus:</span>
+            <span class="t-bold">${this.totalQuantity} + ${this.totalBonus}</span>
+          </div>
+          <div class="t-grand">
+            <span>GRAND TOTAL (PKR)</span>
+            <span>${fmtNum(this.grandTotal)}</span>
+          </div>
         </div>
-        <div class="t-grand">
-          <span>GRAND TOTAL (PKR)</span>
-          <span>${fmtNum(this.grandTotal)}</span>
+
+        <div class="t-terms">
+          <b>Terms & Notes:</b>
+          <ul>
+            <li>Goods once sold will not be taken back or exchanged without prior approval.</li>
+            <li>Please check stock, batch & expiry on delivery.</li>
+          </ul>
         </div>
-      </div>
 
-      <div class="t-terms">
-        <b>Terms & Notes:</b>
-        <ul>
-          <li>Goods once sold will not be taken back or exchanged without prior approval.</li>
-          <li>Please check stock, batch & expiry on delivery.</li>
-        </ul>
-      </div>
+        <div class="t-sig">
+          <div>Customer Sign</div>
+          <div>S.A Traders</div>
+        </div>
 
-      <div class="t-sig">
-        <div>Customer Sign</div>
-        <div>S.A Traders</div>
+        <div class="t-footer">Thank you for your business!</div>
       </div>
-
-      <div class="t-footer">Thank you for your business!</div>
-    </div>
-  `;
+    `;
   }
 
   printThermal(): void {

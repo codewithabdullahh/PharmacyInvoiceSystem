@@ -4,13 +4,23 @@
     <i class="ri-arrow-left-line align-middle me-1"></i> Back to Bills
   </button>
 
-  <div class="d-flex gap-2 action-buttons">
-    <button type="button" class="btn btn-primary btn-sm px-3" (click)="downloadPDF()" [disabled]="isDownloading">
+  <div class="d-flex flex-wrap gap-2 action-buttons">
+    <!-- A4 Actions -->
+    <button type="button" class="btn btn-primary btn-sm px-3" (click)="downloadPDF()" [disabled]="isDownloading || isThermalDownloading">
       <i class="ri-file-pdf-line align-middle me-1"></i>
-      {{ isDownloading ? 'Generating PDF...' : 'Download PDF' }}
+      {{ isDownloading ? 'Generating A4...' : 'Download A4 PDF' }}
     </button>
-    <button type="button" class="btn btn-success btn-sm px-4" (click)="printContent()">
-      <i class="ri-printer-line align-middle me-1"></i> Print Invoice
+    <button type="button" class="btn btn-success btn-sm px-3" (click)="printContent()">
+      <i class="ri-printer-line align-middle me-1"></i> Print A4
+    </button>
+
+    <!-- Thermal Receipt Actions -->
+    <button type="button" class="btn btn-outline-dark btn-sm px-3" (click)="downloadThermalPDF()" [disabled]="isDownloading || isThermalDownloading">
+      <i class="ri-receipt-line align-middle me-1"></i>
+      {{ isThermalDownloading ? 'Generating Receipt...' : 'Download Thermal PDF' }}
+    </button>
+    <button type="button" class="btn btn-dark btn-sm px-3" (click)="printThermal()">
+      <i class="ri-printer-cloud-line align-middle me-1"></i> Print Thermal
     </button>
   </div>
 </div>
@@ -91,14 +101,13 @@
               </div>
             </div>
 
-            <!-- PRODUCTS TABLE (Auto-paginates across A4 pages with repeating header; scrollable on mobile) -->
+            <!-- PRODUCTS TABLE (Grouped by Company; scrollable on mobile) -->
             <div class="items-section">
               <div class="table-responsive-wrapper">
                 <table class="invoice-table">
                   <thead>
                     <tr>
                       <th class="text-center" style="width: 36px;">#</th>
-                      <th class="text-start">Company</th>
                       <th class="text-start">Product Name</th>
                       <th class="text-center">Pack</th>
                       <th class="text-center">Qty</th>
@@ -110,22 +119,29 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr *ngFor="let report of reportDataRespone; let i = index">
-                      <td class="text-center text-muted">{{ i + 1 }}</td>
-                      <td class="text-start">{{ report.companyName }}</td>
-                      <td class="text-start fw-semibold">{{ report.productName }}</td>
-                      <td class="text-center">{{ report.pack }}</td>
-                      <td class="text-center fw-bold">{{ report.quantity }}</td>
-                      <td class="text-center">{{ report.bonus || '-' }}</td>
-                      <td class="text-end">{{ report.retailPrize | number:'1.2-2' }}</td>
-                      <td class="text-end">{{ report.retail_Net | number:'1.2-2' }}</td>
-                      <td class="text-center">{{ report.discount }}%</td>
-                      <td class="text-end fw-bold">{{ report.amount | number:'1.2-2' }}</td>
-                    </tr>
+                    <ng-container *ngFor="let group of groupedReportData">
+                      <!-- COMPANY HEADING ROW -->
+                      <tr class="company-group-row">
+                        <td colspan="9">{{ group.companyName }}</td>
+                      </tr>
+
+                      <!-- COMPANY PRODUCTS -->
+                      <tr class="product-item-row" *ngFor="let report of group.items">
+                        <td class="text-center text-muted">{{ report.serialNo }}</td>
+                        <td class="text-start fw-semibold">{{ report.productName }}</td>
+                        <td class="text-center">{{ report.pack }}</td>
+                        <td class="text-center fw-bold">{{ report.quantity }}</td>
+                        <td class="text-center">{{ report.bonus || '-' }}</td>
+                        <td class="text-end">{{ report.retailPrize | number:'1.2-2' }}</td>
+                        <td class="text-end">{{ report.retail_Net | number:'1.2-2' }}</td>
+                        <td class="text-center">{{ report.discount }}%</td>
+                        <td class="text-end fw-bold">{{ report.amount | number:'1.2-2' }}</td>
+                      </tr>
+                    </ng-container>
                   </tbody>
                   <tfoot>
                     <tr class="table-summary-row">
-                      <td colspan="4" class="text-end fw-bold">Total Units:</td>
+                      <td colspan="3" class="text-end fw-bold">Total Units:</td>
                       <td class="text-center fw-bold">{{ totalQuantity }}</td>
                       <td class="text-center fw-bold">{{ totalBonus || '-' }}</td>
                       <td colspan="3" class="text-end fw-bold">Sub Total:</td>
@@ -185,31 +201,5 @@
       </tfoot>
     </table>
 
-  </div>
-</div>
-<!-- TOP ACTION BAR (Hidden during Print) -->
-<div class="action-toolbar no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <button type="button" class="btn btn-outline-secondary btn-sm px-3" routerLink="/main/searchBill">
-    <i class="ri-arrow-left-line align-middle me-1"></i> Back to Bills
-  </button>
-
-  <div class="d-flex flex-wrap gap-2 action-buttons">
-    <!-- A4 Actions (Existing) -->
-    <button type="button" class="btn btn-primary btn-sm px-3" (click)="downloadPDF()" [disabled]="isDownloading || isThermalDownloading">
-      <i class="ri-file-pdf-line align-middle me-1"></i>
-      {{ isDownloading ? 'Generating A4...' : 'Download A4 PDF' }}
-    </button>
-    <button type="button" class="btn btn-success btn-sm px-3" (click)="printContent()">
-      <i class="ri-printer-line align-middle me-1"></i> Print A4
-    </button>
-
-    <!-- Thermal Receipt Actions (New) -->
-    <button type="button" class="btn btn-outline-dark btn-sm px-3" (click)="downloadThermalPDF()" [disabled]="isDownloading || isThermalDownloading">
-      <i class="ri-receipt-line align-middle me-1"></i>
-      {{ isThermalDownloading ? 'Generating Receipt...' : 'Download Thermal PDF' }}
-    </button>
-    <button type="button" class="btn btn-dark btn-sm px-3" (click)="printThermal()">
-      <i class="ri-printer-cloud-line align-middle me-1"></i> Print Thermal
-    </button>
   </div>
 </div>

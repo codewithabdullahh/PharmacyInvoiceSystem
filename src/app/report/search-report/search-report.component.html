@@ -2,10 +2,12 @@
 <div class="search-report-wrapper">
   <!-- TOP SEARCH & BULK ACTIONS CARD -->
   <div class="card report-card mb-4">
-    <div class="card-header report-header px-3 px-md-4 py-3">
-      <div class="d-flex flex-column flex-xl-row justify-content-between align-items-stretch align-items-xl-center gap-3">
 
-        <!-- LEFT: TITLE & SUBTITLE (Using div instead of h5 prevents global theme color overrides) -->
+    <!-- REDESIGNED TWO-TIER HEADER -->
+    <div class="card-header report-header p-0">
+      <!-- TIER 1: BRAND TITLE & PRIMARY ACTIONS -->
+      <div class="header-main-row px-3 px-md-4 py-3 d-flex flex-column flex-lg-row justify-content-between align-items-stretch align-items-lg-center gap-3">
+        <!-- LEFT: ICON + TITLE + SUBTITLE -->
         <div class="d-flex align-items-center gap-3">
           <div class="header-icon-box flex-shrink-0">
             <i class="ri-file-list-3-line fs-4"></i>
@@ -13,58 +15,107 @@
           <div class="min-w-0">
             <div class="header-title">Search &amp; Bulk Print Bills</div>
             <div class="header-subtitle">
-              Filter invoices, select multiple bills, or batch-print by issue date
+              Filter invoices, batch-export selected bills, or print an entire day's schedule
             </div>
           </div>
         </div>
 
-        <!-- RIGHT: ACTION TOOLBAR -->
-        <div class="toolbar-actions">
-          <span *ngIf="selectedCount > 0" class="selection-badge toolbar-full-mobile">
-            <i class="ri-checkbox-multiple-line me-1"></i>{{ selectedCount }} Selected
-          </span>
-
-          <!-- MODE 1: SELECTED ROWS BULK ACTIONS -->
+        <!-- RIGHT: PRIMARY ACTIONS (DATE PRINT & CREATE BILLS) -->
+        <div class="primary-actions-bar">
           <button type="button"
-                  class="btn btn-sm btn-bulk-pdf"
-                  [disabled]="selectedCount === 0 || isBulkProcessing"
-                  (click)="bulkDownloadPDF()">
-            <i class="ri-file-pdf-2-line me-1"></i>
-            <span>{{ isBulkProcessing && bulkProgressText ? bulkProgressText : 'Bulk PDF' }}</span>
-          </button>
-
-          <button type="button"
-                  class="btn btn-sm btn-bulk-print"
-                  [disabled]="selectedCount === 0 || isBulkProcessing"
-                  (click)="bulkPrint()">
-            <i class="ri-printer-line me-1"></i>
-            <span>Bulk Print</span>
-          </button>
-
-          <!-- MODE 2: ISSUE DATE BULK TRIGGER -->
-          <button type="button"
-                  class="btn btn-sm btn-bulk-date"
+                  class="btn btn-sm btn-header-date"
                   [disabled]="isBulkProcessing"
                   (click)="openBulkDateModal()">
             <i class="ri-calendar-check-line me-1"></i>
             <span>Print by Date</span>
           </button>
 
-          <!-- ADD NEW BILL -->
+          <div class="header-v-divider d-none d-sm-block"></div>
+
           <button type="button"
-                  class="btn btn-sm btn-add-bill"
+                  class="btn btn-sm btn-header-create"
                   (click)="addNewBill()">
-            <i class="ri-add-circle-line me-1"></i>
-            <span>Add New Bill</span>
+            <i class="ri-add-line me-1"></i>
+            <span>New Bill</span>
           </button>
+
           <button type="button"
-                  class="btn btn-sm btn-add-bill"
+                  class="btn btn-sm btn-header-excel"
                   (click)="addNewBillExcelView()">
-            <i class="ri-add-circle-line me-1"></i>
-            <span>Add New Bill (Excel View)</span>
+            <i class="ri-grid-line me-1"></i>
+            <span>Excel View</span>
           </button>
         </div>
+      </div>
 
+      <!-- TIER 2: DEDICATED BULK EXPORT DOCK -->
+      <div class="header-bulk-dock px-3 px-md-4 py-2 d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-2">
+        <!-- LEFT: SELECTION STATUS -->
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <ng-container *ngIf="selectedCount > 0; else noSelectionHint">
+            <span class="selection-pill">
+              <i class="ri-checkbox-multiple-line me-1"></i>{{ selectedCount }} {{ selectedCount === 1 ? 'Bill' : 'Bills' }} Selected
+            </span>
+            <button type="button"
+                    class="btn btn-link btn-sm p-0 text-white-50 text-decoration-none clear-link"
+                    [disabled]="isBulkProcessing"
+                    (click)="clearSelection()">
+              Clear
+            </button>
+          </ng-container>
+
+          <ng-template #noSelectionHint>
+            <span class="dock-hint">
+              <i class="ri-checkbox-multiple-line me-1"></i>Select bills below to enable bulk A4 or 80mm thermal export
+            </span>
+          </ng-template>
+
+          <span *ngIf="isBulkProcessing && bulkProgressText" class="progress-pill">
+            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+            {{ bulkProgressText }}
+          </span>
+        </div>
+
+        <!-- RIGHT: SEGMENTED FORMAT GROUPS (A4 & THERMAL) -->
+        <div class="bulk-format-groups">
+          <!-- A4 SEGMENT -->
+          <div class="format-segment" [class.segment-active]="selectedCount > 0">
+            <span class="segment-label">A4</span>
+            <button type="button"
+                    class="btn btn-segment"
+                    [disabled]="selectedCount === 0 || isBulkProcessing"
+                    (click)="bulkDownloadPDF()"
+                    title="Download Selected as A4 PDF">
+              <i class="ri-file-pdf-line me-1"></i>PDF
+            </button>
+            <button type="button"
+                    class="btn btn-segment"
+                    [disabled]="selectedCount === 0 || isBulkProcessing"
+                    (click)="bulkPrint()"
+                    title="Print Selected on A4">
+              <i class="ri-printer-line me-1"></i>Print
+            </button>
+          </div>
+
+          <!-- 80MM THERMAL SEGMENT -->
+          <div class="format-segment" [class.segment-active]="selectedCount > 0">
+            <span class="segment-label">80mm</span>
+            <button type="button"
+                    class="btn btn-segment"
+                    [disabled]="selectedCount === 0 || isBulkProcessing"
+                    (click)="bulkDownloadThermalPDF()"
+                    title="Download Selected as 80mm Thermal PDF">
+              <i class="ri-download-2-line me-1"></i>PDF
+            </button>
+            <button type="button"
+                    class="btn btn-segment"
+                    [disabled]="selectedCount === 0 || isBulkProcessing"
+                    (click)="bulkPrintThermal()"
+                    title="Print Selected on 80mm Thermal Printer">
+              <i class="ri-printer-cloud-line me-1"></i>Print
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -208,7 +259,6 @@
                 <span class="currency-prefix">PKR</span>{{ item.totalPrice | number:'1.2-2' }}
               </td>
               <td class="text-center text-nowrap">
-                <!-- ALWAYS-VISIBLE ACTION BUTTONS -->
                 <div class="d-inline-flex align-items-center justify-content-center gap-2">
                   <a class="btn btn-sm btn-action-view"
                      title="View / Print Bill"
@@ -231,8 +281,6 @@
     <!-- PAGINATION FOOTER WITH NUMBERED PAGES & JUMP TO PAGE -->
     <div class="card-footer pagination-footer px-3 px-md-4 py-3" *ngIf="totalItems > 0">
       <div class="d-flex flex-column flex-lg-row justify-content-between align-items-center gap-3">
-
-        <!-- LEFT: RECORD SUMMARY -->
         <div class="text-muted small text-center text-lg-start">
           Page <strong class="text-dark">{{ pageNo }}</strong> of <strong class="text-dark">{{ totalPages }}</strong>
           <span class="mx-1">&bull;</span>
@@ -243,10 +291,7 @@
           </span>
         </div>
 
-        <!-- RIGHT: NUMBERED PAGE BUTTONS + GO TO PAGE -->
         <div class="d-flex flex-wrap justify-content-center align-items-center gap-2">
-
-          <!-- NUMBERED PAGINATION -->
           <nav aria-label="Invoice pagination">
             <ul class="pagination pagination-sm custom-pagination mb-0">
               <li class="page-item" [class.disabled]="pageNo <= 1 || isSearching">
@@ -287,7 +332,6 @@
             </ul>
           </nav>
 
-          <!-- GO TO PAGE INPUT -->
           <div class="goto-page-box">
             <label for="jumpPageInput" class="goto-label mb-0">Go to</label>
             <input type="number"
@@ -305,7 +349,6 @@
               Go
             </button>
           </div>
-
         </div>
       </div>
     </div>
@@ -318,7 +361,7 @@
 <div class="modal-backdrop fade show" *ngIf="isDateModalOpen" (click)="closeBulkDateModal()"></div>
 
 <div class="modal fade show d-block" *ngIf="isDateModalOpen" tabindex="-1" role="dialog">
-  <div class="modal-dialog modal-dialog-centered mx-3 mx-sm-auto" role="document">
+  <div class="modal-dialog modal-dialog-centered modal-lg mx-3 mx-sm-auto" role="document">
     <div class="modal-content custom-modal border-0 shadow-lg">
       <div class="modal-header report-header px-4 py-3">
         <div class="d-flex align-items-center gap-2">
@@ -346,36 +389,70 @@
         <div class="modal-info-note mt-3">
           <i class="ri-information-line text-primary me-2 mt-1 flex-shrink-0"></i>
           <span>
-            All bills created on this date will be fetched and separated automatically into clean A4 pages without cutting any row.
+            All bills created on this date will be grouped by company and exported cleanly into A4 pages or 80mm thermal receipts.
           </span>
+        </div>
+
+        <div class="row g-3 mt-2">
+          <!-- A4 FORMAT -->
+          <div class="col-12 col-md-6">
+            <div class="export-format-card">
+              <div class="export-format-title">
+                <i class="ri-file-text-line text-primary me-1"></i> A4 Invoice Format
+              </div>
+              <div class="d-flex flex-column gap-2 mt-2">
+                <button type="button"
+                        class="btn btn-header-date fw-semibold w-100"
+                        [disabled]="!bulkIssueDate || isBulkProcessing"
+                        (click)="bulkDownloadPdfByDate()">
+                  <i class="ri-file-pdf-line me-1"></i>
+                  {{ isBulkProcessing ? (bulkProgressText || 'Loading...') : 'Download A4 PDF' }}
+                </button>
+                <button type="button"
+                        class="btn btn-header-create fw-semibold w-100"
+                        [disabled]="!bulkIssueDate || isBulkProcessing"
+                        (click)="bulkPrintByDate()">
+                  <i class="ri-printer-line me-1"></i>
+                  {{ isBulkProcessing ? (bulkProgressText || 'Loading...') : 'Print A4 Bills' }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 80MM THERMAL FORMAT -->
+          <div class="col-12 col-md-6">
+            <div class="export-format-card">
+              <div class="export-format-title">
+                <i class="ri-file-list-3-line text-dark me-1"></i> 80mm Thermal Receipt
+              </div>
+              <div class="d-flex flex-column gap-2 mt-2">
+                <button type="button"
+                        class="btn btn-modal-thermal-pdf fw-semibold w-100"
+                        [disabled]="!bulkIssueDate || isBulkProcessing"
+                        (click)="bulkDownloadThermalPdfByDate()">
+                  <i class="ri-download-2-line me-1"></i>
+                  {{ isBulkProcessing ? (bulkProgressText || 'Loading...') : 'Download Thermal PDF' }}
+                </button>
+                <button type="button"
+                        class="btn btn-modal-thermal-print fw-semibold w-100"
+                        [disabled]="!bulkIssueDate || isBulkProcessing"
+                        (click)="bulkPrintThermalByDate()">
+                  <i class="ri-printer-cloud-line me-1"></i>
+                  {{ isBulkProcessing ? (bulkProgressText || 'Loading...') : 'Print Thermal Bills' }}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="modal-footer pagination-footer px-4 py-3 d-flex flex-column-reverse flex-sm-row justify-content-between gap-2">
+      <div class="modal-footer pagination-footer px-4 py-3 d-flex justify-content-end">
         <button type="button"
-                class="btn btn-outline-secondary w-100 w-sm-auto"
+                class="btn btn-outline-secondary"
                 (click)="closeBulkDateModal()"
                 [disabled]="isBulkProcessing">
           Cancel
         </button>
-
-        <div class="d-flex flex-column flex-sm-row gap-2 w-100 w-sm-auto">
-          <button type="button"
-                  class="btn btn-bulk-date fw-semibold"
-                  [disabled]="!bulkIssueDate || isBulkProcessing"
-                  (click)="bulkDownloadPdfByDate()">
-            <i class="ri-file-pdf-2-line me-1"></i>
-            {{ isBulkProcessing ? (bulkProgressText || 'Loading...') : 'Download All PDF' }}
-          </button>
-
-          <button type="button"
-                  class="btn btn-add-bill fw-semibold"
-                  [disabled]="!bulkIssueDate || isBulkProcessing"
-                  (click)="bulkPrintByDate()">
-            <i class="ri-printer-line me-1"></i>
-            {{ isBulkProcessing ? (bulkProgressText || 'Loading...') : 'Print All Bills' }}
-          </button>
-        </div>
       </div>
     </div>
   </div>

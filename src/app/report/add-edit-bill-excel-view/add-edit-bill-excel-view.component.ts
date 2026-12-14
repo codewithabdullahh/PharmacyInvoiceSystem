@@ -1,4 +1,4 @@
-import { Component, ElementRef, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ProductService } from '../../Services/product.service';
 import { ValidationPatterns } from '../../Model/ValidationPatters';
@@ -8,6 +8,7 @@ import { NotificationService } from '../../Services/notification.service';
 import { ReportService } from '../../Services/report.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgSelectComponent } from '@ng-select/ng-select';
+
 export interface BillingGridRow {
   reportDataId: string;
   companyId: any;
@@ -30,13 +31,13 @@ export interface BillingGridRow {
   templateUrl: './add-edit-bill-excel-view.component.html',
   styleUrl: './add-edit-bill-excel-view.component.css'
 })
-
-export class AddEditBillExcelViewComponent {
+export class AddEditBillExcelViewComponent implements OnInit {
   readonly INITIAL_ROW_COUNT = 10;
 
   isSubmitting: boolean = false;
   isUpdate: boolean = false;
   isProductCanvasOpen: boolean = false;
+  isClearModalOpen: boolean = false;
   productSearchText: string = '';
   highlightedProductIndex: number = 0;
   activeRowIndex: number = 0;
@@ -69,6 +70,15 @@ export class AddEditBillExcelViewComponent {
     private route: ActivatedRoute
   ) { }
 
+  @HostListener('document:keydown.escape')
+  onEscapeKey() {
+    if (this.isClearModalOpen) {
+      this.closeClearConfirmModal();
+    } else if (this.isProductCanvasOpen) {
+      this.closeProductCanvas();
+    }
+  }
+
   ngOnInit() {
     this.customerForm = this.formBuilder.group({
       reportId: new FormControl(''),
@@ -78,7 +88,6 @@ export class AddEditBillExcelViewComponent {
       customerAddress: new FormControl('', Validators.compose([Validators.maxLength(250), Validators.required, Validators.pattern(ValidationPatterns.string)])),
     });
 
-    // Pre-populate 10 Excel rows on load
     this.gridRows = this.createInitialRows();
 
     this.route.paramMap.subscribe(params => {
@@ -100,7 +109,7 @@ export class AddEditBillExcelViewComponent {
                 retailPrize: Number(item.retailPrize) || 0,
                 purchasePrize: Number(item.purchasePrize) || 0,
                 retail_Net: Number(item.retail_Net) || 0,
-                discount: Number(item.discount) || 0,
+                discount: Math.max(0, Math.min(100, Number(item.discount) || 0)),
                 bonus: item.bonus != null ? Number(item.bonus) : null,
                 amount: Number(item.amount) || 0,
                 profit: Number(item.profit) || 0
@@ -109,7 +118,6 @@ export class AddEditBillExcelViewComponent {
               return mapped;
             });
 
-            // Pad loaded rows to at least 10 rows and ensure trailing blank rows exist
             while (loadedRows.length < this.INITIAL_ROW_COUNT) {
               loadedRows.push(this.createBlankRow());
             }
@@ -170,10 +178,6 @@ export class AddEditBillExcelViewComponent {
     return !!(row.companyId || row.productId || (row.quantity && row.quantity > 0));
   }
 
-  /**
-   * Automatically appends a new blank row whenever the user starts
-   * filling the last or second-to-last row in the grid.
-   */
   private ensureTrailingBlankRow() {
     const len = this.gridRows.length;
     if (len === 0) {
@@ -189,6 +193,44 @@ export class AddEditBillExcelViewComponent {
     }
   }
 
+  /**
+   * Immediately validates discount input as the user types.
+   * Clamps values > 100 to 100 and notifies the user right away.
+   */
+  onDiscountInput(row: BillingGridRow, event: Event) {
+    const input = event.target as HTMLInputElement;
+
+    if (input.value === '') {
+      row.discount = 0;
+      this.recalculateRow(row);
+      return;
+    }
+
+    let val = Number(input.value);
+    if (isNaN(val)) {
+      val = 0;
+    }
+
+    if (val > 100) {
+      this.notificationService.warning(
+        'Discount cannot exceed 100%. Automatically set to 100%.',
+        'Invalid Discount'
+      );
+      val = 100;
+      input.value = '100';
+    } else if (val < 0) {
+      this.notificationService.warning(
+        'Discount cannot be negative. Automatically set to 0%.',
+        'Invalid Discount'
+      );
+      val = 0;
+      input.value = '0';
+    }
+
+    row.discount = val;
+    this.recalculateRow(row);
+  }
+
   recalculateRow(row: BillingGridRow) {
     const qty = Number(row.quantity) || 0;
     const bonus = Number(row.bonus) || 0;
@@ -197,6 +239,7 @@ export class AddEditBillExcelViewComponent {
     const rawDiscount = Number(row.discount) || 0;
     const discount = Math.max(0, Math.min(100, rawDiscount));
 
+    row.discount = discount;
     const netUnitRate = retailNet * (1 - discount / 100);
     row.amount = this.round2(qty * netUnitRate);
     const totalCost = (qty + bonus) * purchasePrize;
@@ -230,11 +273,21 @@ export class AddEditBillExcelViewComponent {
     return this.round2(Math.max(0, this.subTotalBeforeDiscount - this.grandTotal));
   }
 
+  get totalProfit(): number {
+    const total = this.gridRows.reduce((sum, r) => sum + (Number(r.profit) || 0), 0);
+    return this.round2(total);
+  }
+
+  get activeCompanyName(): string {
+    const row = this.gridRows[this.activeRowIndex];
+    if (!row || !row.companyId) return '';
+    return row.companyName || this.getCompanyNameById(row.companyId);
+  }
+
   /* Grid Row Management */
   removeGridRow(index: number) {
     this.gridRows.splice(index, 1);
 
-    // Maintain at least INITIAL_ROW_COUNT rows and a trailing blank buffer
     while (this.gridRows.length < this.INITIAL_ROW_COUNT) {
       this.gridRows.push(this.createBlankRow());
     }
@@ -482,7 +535,7 @@ export class AddEditBillExcelViewComponent {
     }
   }
 
-  /* Save & Reset */
+  /* Save & Clear Confirmation Modal */
   save() {
     this.submitted = true;
     this.gridSubmitted = true;
@@ -578,6 +631,19 @@ export class AddEditBillExcelViewComponent {
     }
   }
 
+  openClearConfirmModal() {
+    this.isClearModalOpen = true;
+  }
+
+  closeClearConfirmModal() {
+    this.isClearModalOpen = false;
+  }
+
+  confirmClearSheet() {
+    this.clearAllForm();
+    this.isClearModalOpen = false;
+  }
+
   clearAllForm() {
     this.customerForm.controls['customerCode'].enable();
     this.customerForm.controls['customerName'].enable();
@@ -596,6 +662,7 @@ export class AddEditBillExcelViewComponent {
     this.submitted = false;
     this.gridSubmitted = false;
     this.isUpdate = false;
+    this.isClearModalOpen = false;
   }
 
   onChangeCustomer(event: any) {

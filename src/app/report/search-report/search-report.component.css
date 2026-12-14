@@ -7,7 +7,7 @@
 }
 
 /* =========================================================
-   CARD & ROYAL INDIGO HEADER (RICH COLOR, 100% VISIBLE TEXT)
+   CARD & REDESIGNED TWO-TIER HEADER
    ========================================================= */
 .report-card {
   background-color: #ffffff;
@@ -18,16 +18,17 @@
 }
 
 .report-header {
-  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #2563eb 100%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #1d4ed8 100%) !important;
+  border-bottom: none;
 }
 
 .header-icon-box {
   width: 44px;
   height: 44px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36,116 +37,218 @@
 
 .header-title {
   color: #ffffff !important;
-  font-size: 1.12rem;
+  font-size: 1.15rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   line-height: 1.25;
 }
 
 .header-subtitle {
-  color: #dbeafe !important;
-  font-size: 0.82rem;
+  color: #cbd5e1 !important;
+  font-size: 0.81rem;
   line-height: 1.35;
 }
 
-/* =========================================================
-   RESPONSIVE TOOLBAR BUTTONS
-   ========================================================= */
-.toolbar-actions {
+/* Primary Actions Row (Top Right) */
+.primary-actions-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-@media (max-width: 575.98px) {
-  .toolbar-actions {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    width: 100%;
-  }
-
-  .toolbar-full-mobile {
-    grid-column: 1 / -1;
-    justify-content: center;
-  }
+.header-v-divider {
+  width: 1px;
+  height: 22px;
+  background-color: rgba(255, 255, 255, 0.22);
+  margin: 0 2px;
 }
 
-.selection-badge {
-  display: inline-flex;
-  align-items: center;
-  background-color: #fef3c7;
-  color: #92400e !important;
-  border: 1px solid #fcd34d;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 5px 12px;
-}
-
-.btn-bulk-pdf,
-.btn-bulk-print,
-.btn-bulk-date,
-.btn-add-bill {
+.btn-header-date,
+.btn-header-create,
+.btn-header-excel {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  padding: 7px 13px;
+  padding: 7px 14px;
   font-size: 0.82rem;
   font-weight: 600;
   white-space: nowrap;
   transition: all 0.15s ease;
 }
 
-.btn-bulk-pdf {
-  background-color: #0284c7;
-  color: #ffffff !important;
-  border: 1px solid #38bdf8;
-}
-
-  .btn-bulk-pdf:hover:not(:disabled) {
-    background-color: #0369a1;
-  }
-
-.btn-bulk-print {
-  background-color: #f8fafc;
+.btn-header-date {
+  background-color: #fbbf24;
   color: #0f172a !important;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #fcd34d;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
 }
 
-  .btn-bulk-print:hover:not(:disabled) {
-    background-color: #e2e8f0;
+  .btn-header-date:hover:not(:disabled) {
+    background-color: #f59e0b;
+    color: #0f172a !important;
+    transform: translateY(-1px);
   }
 
-  .btn-bulk-pdf:disabled,
-  .btn-bulk-print:disabled {
-    background-color: rgba(255, 255, 255, 0.14) !important;
-    color: rgba(255, 255, 255, 0.55) !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
-    opacity: 1 !important;
-  }
-
-.btn-bulk-date {
-  background-color: #f59e0b;
-  color: #0f172a !important;
-  border: 1px solid #fbbf24;
-}
-
-  .btn-bulk-date:hover:not(:disabled) {
-    background-color: #d97706;
-    color: #ffffff !important;
-  }
-
-.btn-add-bill {
+.btn-header-create {
   background-color: #10b981;
   color: #ffffff !important;
   border: 1px solid #34d399;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
 }
 
-  .btn-add-bill:hover:not(:disabled) {
+  .btn-header-create:hover:not(:disabled) {
     background-color: #059669;
+    transform: translateY(-1px);
   }
+
+.btn-header-excel {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+  .btn-header-excel:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+
+/* Tier 2: Bulk Export Glass Dock */
+.header-bulk-dock {
+  background-color: rgba(15, 23, 42, 0.34);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.dock-hint {
+  font-size: 0.79rem;
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.selection-pill {
+  display: inline-flex;
+  align-items: center;
+  background-color: #fef3c7;
+  color: #92400e !important;
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 11px;
+}
+
+.clear-link {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+  .clear-link:hover {
+    color: #ffffff !important;
+    text-decoration: underline !important;
+  }
+
+.progress-pill {
+  display: inline-flex;
+  align-items: center;
+  background-color: rgba(56, 189, 248, 0.2);
+  color: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+}
+
+/* Segmented Format Controls (A4 & 80mm) */
+.bulk-format-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.format-segment {
+  display: inline-flex;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+  transition: all 0.15s ease;
+}
+
+  .format-segment.segment-active {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+.segment-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  padding: 0 8px;
+  user-select: none;
+}
+
+.format-segment.segment-active .segment-label {
+  color: #fde68a;
+}
+
+.btn-segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: none;
+  background-color: #ffffff;
+  color: #0f172a !important;
+  transition: all 0.15s ease;
+}
+
+  .btn-segment:hover:not(:disabled) {
+    background-color: #e0e7ff;
+    color: #1e3a8a !important;
+  }
+
+  .btn-segment:disabled {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: rgba(255, 255, 255, 0.42) !important;
+    opacity: 1 !important;
+  }
+
+@media (max-width: 575.98px) {
+  .primary-actions-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .btn-header-date {
+    grid-column: 1 / -1;
+  }
+
+  .bulk-format-groups {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .format-segment {
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .btn-segment {
+    flex: 1;
+  }
+}
 
 /* =========================================================
    FILTER SECTION (SOFT COOL SLATE TINT)
@@ -238,7 +341,6 @@
   font-size: 0.82rem;
 }
 
-/* Deep Slate Table Header for strong visual anchor */
 .report-table thead th {
   background-color: #1e293b;
   color: #f8fafc;
@@ -257,7 +359,6 @@
   font-size: 0.9rem;
 }
 
-/* Subtle zebra striping so rows aren't plain white */
 .report-table tbody tr.data-row:nth-child(even) {
   background-color: #f8fafc;
 }
@@ -430,7 +531,6 @@
     box-shadow: none;
   }
 
-  /* Hide browser spin arrows on number input for cleaner look */
   .goto-input::-webkit-outer-spin-button,
   .goto-input::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -498,3 +598,43 @@
   color: #1e3a8a;
   line-height: 1.45;
 }
+
+.export-format-card {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  height: 100%;
+}
+
+.export-format-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.btn-modal-thermal-pdf {
+  background-color: #334155;
+  color: #ffffff !important;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+}
+
+  .btn-modal-thermal-pdf:hover:not(:disabled) {
+    background-color: #1e293b;
+  }
+
+.btn-modal-thermal-print {
+  background-color: #0f172a;
+  color: #ffffff !important;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+}
+
+  .btn-modal-thermal-print:hover:not(:disabled) {
+    background-color: #020617;
+  }
