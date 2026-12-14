@@ -121,7 +121,11 @@ export class SearchReportComponent {
   }
 
   addNewBill() {
-    this.router.navigate(['/main/addEditBill', '', '']);
+    this.router.navigate(['/main/addEditBill', 'null', 'null']);
+  }
+
+  addNewBillExcelView() {
+    this.router.navigate(['/main/addEditBillExcelView', 'null', 'null']);
   }
 
   // =========================================================

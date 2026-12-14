@@ -187,3 +187,29 @@
 
   </div>
 </div>
+<!-- TOP ACTION BAR (Hidden during Print) -->
+<div class="action-toolbar no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <button type="button" class="btn btn-outline-secondary btn-sm px-3" routerLink="/main/searchBill">
+    <i class="ri-arrow-left-line align-middle me-1"></i> Back to Bills
+  </button>
+
+  <div class="d-flex flex-wrap gap-2 action-buttons">
+    <!-- A4 Actions (Existing) -->
+    <button type="button" class="btn btn-primary btn-sm px-3" (click)="downloadPDF()" [disabled]="isDownloading || isThermalDownloading">
+      <i class="ri-file-pdf-line align-middle me-1"></i>
+      {{ isDownloading ? 'Generating A4...' : 'Download A4 PDF' }}
+    </button>
+    <button type="button" class="btn btn-success btn-sm px-3" (click)="printContent()">
+      <i class="ri-printer-line align-middle me-1"></i> Print A4
+    </button>
+
+    <!-- Thermal Receipt Actions (New) -->
+    <button type="button" class="btn btn-outline-dark btn-sm px-3" (click)="downloadThermalPDF()" [disabled]="isDownloading || isThermalDownloading">
+      <i class="ri-receipt-line align-middle me-1"></i>
+      {{ isThermalDownloading ? 'Generating Receipt...' : 'Download Thermal PDF' }}
+    </button>
+    <button type="button" class="btn btn-dark btn-sm px-3" (click)="printThermal()">
+      <i class="ri-printer-cloud-line align-middle me-1"></i> Print Thermal
+    </button>
+  </div>
+</div>

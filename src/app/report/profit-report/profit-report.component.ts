@@ -248,15 +248,6 @@ export class ProfitReportComponent {
     `;
   }
 
-  private getReportStyles(): string {
-    return `
-      @page { size: A4 portrait; margin: 10mm; }
-      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      body { margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; font-size: 12px; color: #1e293b; background: #fff; }
-      /* ...rest of your existing print styles unchanged... */
-    `;
-  }
-
   printProfitReport(): void {
     if (this.profitReportList.length === 0) return;
 
@@ -284,6 +275,189 @@ export class ProfitReportComponent {
     }, 150);
   }
 
+  private getReportStyles(): string {
+    return `
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body,
+      .report-sheet {
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+        font-size: 12px;
+        color: #1e293b;
+        background: #ffffff;
+      }
+
+      .report-sheet {
+        width: 100%;
+        padding: 2px;
+      }
+
+      /* Header Banner */
+      .header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #ffffff;
+        padding: 16px 20px;
+        border-radius: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #ffffff;
+      }
+
+      .subtitle {
+        margin: 4px 0 0;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+      }
+
+      .meta {
+        text-align: right;
+        font-size: 11px;
+        line-height: 1.55;
+        color: #e2e8f0;
+      }
+
+      .badge {
+        display: inline-block;
+        background: #f59e0b;
+        color: #0f172a;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        padding: 4px 10px;
+        border-radius: 6px;
+        margin-bottom: 6px;
+      }
+
+      .divider {
+        height: 1px;
+        background: #e2e8f0;
+        margin: 14px 0;
+      }
+
+      /* 4 KPI Cards */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .kpi-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #334155;
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+
+      .kpi-card:nth-child(2) {
+        border-left-color: #f59e0b;
+      }
+
+      .kpi-card:nth-child(3) {
+        border-left-color: #2563eb;
+      }
+
+      .kpi-card.kpi-highlight {
+        background: linear-gradient(135deg, #0f172a 0%, #14532d 100%);
+        border: none;
+        border-left: 4px solid #22c55e;
+        color: #ffffff;
+      }
+
+      .kpi-lbl {
+        font-size: 9.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 4px;
+      }
+
+      .kpi-highlight .kpi-lbl {
+        color: #bbf7d0;
+      }
+
+      .kpi-val {
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .kpi-highlight .kpi-val {
+        color: #ffffff;
+      }
+
+      /* Data Table */
+      .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #cbd5e1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .items-table thead th {
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 9px 10px;
+        border-bottom: 2px solid #94a3b8;
+      }
+
+      .items-table tbody td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 11.5px;
+        color: #1e293b;
+      }
+
+      .items-table tbody tr:nth-child(even) {
+        background-color: #f8fafc;
+      }
+
+      .items-table tfoot tr.sum-row td {
+        background-color: #f1f5f9;
+        border-top: 2px solid #0f172a;
+        padding: 9px 10px;
+        font-size: 12px;
+        color: #0f172a;
+      }
+
+      /* Alignment & Status Utilities */
+      .tc { text-align: center; }
+      .tr { text-align: right; }
+      .bold { font-weight: 700; }
+      .muted { color: #64748b; }
+      .profit-pos { color: #15803d; }
+      .profit-neg { color: #b91c1c; }
+    `;
+  }
+
   async downloadProfitPDF(): Promise<void> {
     if (this.profitReportList.length === 0) return;
     this.isExportingPdf = true;
@@ -293,35 +467,119 @@ export class ProfitReportComponent {
     host.style.left = '-9999px';
     host.style.top = '0';
     host.style.width = '190mm';
-    host.style.background = '#fff';
+    host.style.background = '#ffffff';
     host.innerHTML = `<style>${this.getReportStyles()}</style>${this.buildReportHtml()}`;
     document.body.appendChild(host);
 
     try {
-      const canvas = await html2canvas(host, {
-        scale: 1.75,
+      const scale = 2;
+      const hostRect = host.getBoundingClientRect();
+      const thead = host.querySelector('.items-table thead') as HTMLElement | null;
+      const rows = Array.from(
+        host.querySelectorAll('.items-table tbody tr, .items-table tfoot tr')
+      ) as HTMLElement[];
+
+      const theadTopPx = thead
+        ? Math.round((thead.getBoundingClientRect().top - hostRect.top) * scale)
+        : 0;
+      const theadHeightPx = thead
+        ? Math.round(thead.getBoundingClientRect().height * scale)
+        : 0;
+
+      const rowBounds = rows.map((tr) => {
+        const rect = tr.getBoundingClientRect();
+        return {
+          top: Math.round((rect.top - hostRect.top) * scale),
+          bottom: Math.round((rect.bottom - hostRect.top) * scale)
+        };
+      });
+
+      const fullCanvas = await html2canvas(host, {
+        scale,
         useCORS: true,
         backgroundColor: '#ffffff',
         logging: false
       });
 
-      const imgData = canvas.toDataURL('image/jpeg', 0.94);
       const pdf = new jsPDF('p', 'mm', 'a4');
-      const pdfWidth = 190;
-      const pageHeight = 277;
-      const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+      const pdfWidthMm = 190;   // A4 width (210mm) - 20mm horizontal margins
+      const pageHeightMm = 277; // A4 height (297mm) - 20mm vertical margins
+      const pxPerMm = fullCanvas.width / pdfWidthMm;
+      const maxPageHeightPx = Math.floor(pageHeightMm * pxPerMm);
 
-      let heightLeft = imgHeight;
-      let position = 10;
+      const addSliceToPdf = (
+        startPx: number,
+        endPx: number,
+        repeatHeader: boolean,
+        isFirstPage: boolean
+      ) => {
+        const contentHeightPx = endPx - startPx;
+        if (contentHeightPx <= 0) return;
 
-      pdf.addImage(imgData, 'JPEG', 10, position, pdfWidth, imgHeight);
-      heightLeft -= pageHeight;
+        const headerOffsetPx = repeatHeader ? theadHeightPx : 0;
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = fullCanvas.width;
+        pageCanvas.height = headerOffsetPx + contentHeightPx;
 
-      while (heightLeft > 0) {
-        position = heightLeft - imgHeight + 10;
-        pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', 10, position, pdfWidth, imgHeight);
-        heightLeft -= pageHeight;
+        const ctx = pageCanvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+
+        // Repeat table header at the top of continuation pages
+        if (repeatHeader && theadHeightPx > 0) {
+          ctx.drawImage(
+            fullCanvas,
+            0, theadTopPx, fullCanvas.width, theadHeightPx,
+            0, 0, fullCanvas.width, theadHeightPx
+          );
+        }
+
+        // Draw only the exact rows belonging to this page
+        ctx.drawImage(
+          fullCanvas,
+          0, startPx, fullCanvas.width, contentHeightPx,
+          0, headerOffsetPx, fullCanvas.width, contentHeightPx
+        );
+
+        if (!isFirstPage) {
+          pdf.addPage();
+        }
+
+        const sliceHeightMm = pageCanvas.height / pxPerMm;
+        pdf.addImage(pageCanvas.toDataURL('image/png'), 'PNG', 10, 10, pdfWidthMm, sliceHeightMm);
+      };
+
+      if (rowBounds.length === 0 || fullCanvas.height <= maxPageHeightPx) {
+        addSliceToPdf(0, fullCanvas.height, false, true);
+      } else {
+        let sliceStartPx = 0;
+        let isFirstPage = true;
+        let rowIndex = 0;
+
+        while (rowIndex < rowBounds.length) {
+          const availableHeightPx = isFirstPage
+            ? maxPageHeightPx
+            : maxPageHeightPx - theadHeightPx;
+
+          let lastFitIndex = rowIndex;
+          while (
+            lastFitIndex + 1 < rowBounds.length &&
+            rowBounds[lastFitIndex + 1].bottom - sliceStartPx <= availableHeightPx
+          ) {
+            lastFitIndex++;
+          }
+
+          const sliceEndPx = rowBounds[lastFitIndex].bottom;
+          addSliceToPdf(sliceStartPx, sliceEndPx, !isFirstPage, isFirstPage);
+
+          rowIndex = lastFitIndex + 1;
+          if (rowIndex < rowBounds.length) {
+            sliceStartPx = rowBounds[rowIndex].top;
+            isFirstPage = false;
+          }
+        }
       }
 
       const { fromDate, toDate } = this.profitSearchForm.value;

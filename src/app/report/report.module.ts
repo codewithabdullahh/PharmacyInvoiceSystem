@@ -11,6 +11,7 @@ import { NgxPaginationModule } from 'ngx-pagination';
 import { SetupSearchPipe } from './setup-search.pipe';
 import { ProfitReportComponent } from './profit-report/profit-report.component';
 import { ProfitDetailComponent } from './profit-detail/profit-detail.component';
+import { AddEditBillExcelViewComponent } from './add-edit-bill-excel-view/add-edit-bill-excel-view.component';
 
 
 @NgModule({
@@ -21,6 +22,7 @@ import { ProfitDetailComponent } from './profit-detail/profit-detail.component';
     SetupSearchPipe,
     ProfitReportComponent,
     ProfitDetailComponent,
+    AddEditBillExcelViewComponent,
   ],
   imports: [
     CommonModule,

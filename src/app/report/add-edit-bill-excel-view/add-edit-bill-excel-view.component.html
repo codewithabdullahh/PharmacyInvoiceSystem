@@ -1,0 +1,336 @@
+<div class="pos-excel-wrapper mt-2">
+  <!-- TOP EXCEL BANNER -->
+  <div class="pos-banner d-flex justify-content-between align-items-center px-3 py-2">
+    <div class="d-flex align-items-center gap-2">
+      <i class="ri-file-list-3-line fs-5"></i>
+      <span class="fw-bold tracking-wide">POS BILLING SCREEN</span>
+    </div>
+    <span class="badge bg-warning text-dark fw-semibold" *ngIf="isUpdate">EDIT MODE</span>
+  </div>
+
+  <!-- CUSTOMER SHEET HEADER -->
+  <form [formGroup]="customerForm" (ngSubmit)="save()">
+    <table class="table table-bordered excel-meta-table mb-0">
+      <tbody>
+        <tr>
+          <td class="excel-label" style="width: 13%;">Customer Code <span class="text-danger">*</span></td>
+          <td class="excel-input-cell" style="width: 20%;"
+              [class.cell-invalid]="submitted && customerForm.controls['customerId'].errors">
+            <ng-select [items]="customerResponse"
+                       bindLabel="customerCode"
+                       bindValue="customerId"
+                       formControlName="customerId"
+                       placeholder="Select Code..."
+                       [clearable]="false"
+                       [appendTo]="'body'"
+                       class="excel-ng-select"
+                       (change)="onChangeCustomer($event)">
+            </ng-select>
+          </td>
+
+          <td class="excel-label" style="width: 13%;">Customer Name <span class="text-danger">*</span></td>
+          <td class="excel-input-cell" style="width: 24%;"
+              [class.cell-invalid]="submitted && customerForm.controls['customerName'].errors">
+            <input type="text"
+                   class="excel-cell-input"
+                   placeholder="Enter Customer Name"
+                   formControlName="customerName">
+          </td>
+
+          <td class="excel-label" style="width: 11%;">Total Items</td>
+          <td class="excel-readonly-cell text-end fw-bold" style="width: 19%;">
+            {{ validItemCount }}
+          </td>
+        </tr>
+        <tr>
+          <td class="excel-label">Address <span class="text-danger">*</span></td>
+          <td colspan="3" class="excel-input-cell"
+              [class.cell-invalid]="submitted && customerForm.controls['customerAddress'].errors">
+            <input type="text"
+                   class="excel-cell-input"
+                   placeholder="Enter Customer Address"
+                   formControlName="customerAddress">
+          </td>
+
+          <td class="excel-label">Total Qty</td>
+          <td class="excel-readonly-cell text-end fw-bold">
+            {{ totalQuantity }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </form>
+
+  <!-- EXCEL PRODUCT BILLING GRID (10 INITIAL ROWS + AUTO-APPEND) -->
+  <div class="table-responsive excel-grid-container">
+    <table class="table table-bordered excel-grid-table mb-0">
+      <thead>
+        <tr class="text-center">
+          <th style="width: 38px;">#</th>
+          <th style="width: 155px;">Company <span class="text-warning">*</span></th>
+          <th style="min-width: 210px;">Product Name (Canvas) <span class="text-warning">*</span></th>
+          <th style="width: 90px;">Pack</th>
+          <th style="width: 75px;">Qty <span class="text-warning">*</span></th>
+          <th style="width: 90px;">Retail</th>
+          <th style="width: 90px;">Purchase</th>
+          <th style="width: 95px;">Retail/Net</th>
+          <th style="width: 72px;">Disc %</th>
+          <th style="width: 72px;">Bonus</th>
+          <th style="width: 110px;">Amount</th>
+          <th style="width: 44px;">Del</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of gridRows; let i = index"
+            [class.active-excel-row]="activeRowIndex === i"
+            (click)="activeRowIndex = i">
+          <!-- Row Index -->
+          <td class="excel-row-num text-center fw-semibold">{{ i + 1 }}</td>
+
+          <!-- Company Select -->
+          <td class="excel-input-cell"
+              [class.cell-invalid]="gridSubmitted && isRowStarted(row) && !row.companyId">
+            <ng-select #companySelect
+                       [items]="companyResponse"
+                       bindLabel="companyName"
+                       bindValue="companyId"
+                       [(ngModel)]="row.companyId"
+                       [ngModelOptions]="{standalone: true}"
+                       placeholder="Company..."
+                       [clearable]="false"
+                       [appendTo]="'body'"
+                       class="excel-ng-select"
+                       (change)="onRowCompanyChange(i, $event)">
+            </ng-select>
+          </td>
+
+          <!-- Product Name (Triggers Left Offcanvas) -->
+          <td class="excel-input-cell"
+              [class.cell-invalid]="gridSubmitted && isRowStarted(row) && !row.productId">
+            <div class="d-flex align-items-center">
+              <input type="text"
+                     class="excel-cell-input fw-semibold"
+                     placeholder="Click or type to search..."
+                     [value]="(isProductCanvasOpen && activeRowIndex === i) ? productSearchText : getRowProductDisplay(row)"
+                     (focus)="openProductCanvasForRow(i, false)"
+                     (click)="openProductCanvasForRow(i, false)"
+                     (input)="onRowProductInput(i, $event)"
+                     (keydown)="onProductKeyDown($event)">
+              <button type="button"
+                      class="btn btn-link btn-sm p-0 px-1 text-primary"
+                      tabindex="-1"
+                      title="Open Product List"
+                      (click)="openProductCanvasForRow(i, false)">
+                <i class="ri-search-line"></i>
+              </button>
+            </div>
+          </td>
+
+          <!-- Pack -->
+          <td class="excel-input-cell"
+              [class.cell-invalid]="gridSubmitted && isRowStarted(row) && !row.pack">
+            <input type="text"
+                   class="excel-cell-input text-center"
+                   [(ngModel)]="row.pack"
+                   [ngModelOptions]="{standalone: true}"
+                   (keydown.enter)="focusRowField(i, 'qty')">
+          </td>
+
+          <!-- Quantity -->
+          <td class="excel-input-cell"
+              [class.cell-invalid]="gridSubmitted && isRowStarted(row) && (!row.quantity || row.quantity < 1)">
+            <input type="number"
+                   #qtyCellInput
+                   class="excel-cell-input text-end fw-bold"
+                   min="1"
+                   placeholder="0"
+                   [(ngModel)]="row.quantity"
+                   [ngModelOptions]="{standalone: true}"
+                   (ngModelChange)="recalculateRow(row)"
+                   (keydown.enter)="focusRowField(i, 'discount')">
+          </td>
+
+          <!-- Retail Prize -->
+          <td class="excel-input-cell"
+              [class.cell-invalid]="gridSubmitted && isRowStarted(row) && (row.retailPrize === '' || row.retailPrize === null)">
+            <input type="number"
+                   class="excel-cell-input text-end"
+                   [(ngModel)]="row.retailPrize"
+                   [ngModelOptions]="{standalone: true}"
+                   (ngModelChange)="recalculateRow(row)"
+                   (keydown.enter)="focusRowField(i, 'discount')">
+          </td>
+
+          <!-- Purchase Prize -->
+          <td class="excel-input-cell"
+              [class.cell-invalid]="gridSubmitted && isRowStarted(row) && (row.purchasePrize === '' || row.purchasePrize === null)">
+            <input type="number"
+                   class="excel-cell-input text-end"
+                   [(ngModel)]="row.purchasePrize"
+                   [ngModelOptions]="{standalone: true}"
+                   (ngModelChange)="recalculateRow(row)"
+                   (keydown.enter)="focusRowField(i, 'discount')">
+          </td>
+
+          <!-- Retail/Net -->
+          <td class="excel-input-cell"
+              [class.cell-invalid]="gridSubmitted && isRowStarted(row) && (row.retail_Net === '' || row.retail_Net === null)">
+            <input type="number"
+                   class="excel-cell-input text-end"
+                   [(ngModel)]="row.retail_Net"
+                   [ngModelOptions]="{standalone: true}"
+                   (ngModelChange)="recalculateRow(row)"
+                   (keydown.enter)="focusRowField(i, 'discount')">
+          </td>
+
+          <!-- Discount % -->
+          <td class="excel-input-cell"
+              [class.cell-invalid]="gridSubmitted && isRowStarted(row) && (row.discount < 0 || row.discount > 100)">
+            <input type="number"
+                   #discountCellInput
+                   class="excel-cell-input text-end"
+                   min="0"
+                   max="100"
+                   [(ngModel)]="row.discount"
+                   [ngModelOptions]="{standalone: true}"
+                   (ngModelChange)="recalculateRow(row)"
+                   (keydown.enter)="focusRowField(i, 'bonus')">
+          </td>
+
+          <!-- Bonus -->
+          <td class="excel-input-cell">
+            <input type="number"
+                   #bonusCellInput
+                   class="excel-cell-input text-end"
+                   min="0"
+                   placeholder="0"
+                   [(ngModel)]="row.bonus"
+                   [ngModelOptions]="{standalone: true}"
+                   (ngModelChange)="recalculateRow(row)"
+                   (keydown.enter)="onBonusEnter(i)">
+          </td>
+
+          <!-- Calculated Amount -->
+          <td class="excel-readonly-cell text-end fw-bold">
+            {{ (row.amount || 0) | number:'1.2-2' }}
+          </td>
+
+          <!-- Delete Row -->
+          <td class="text-center align-middle p-0 bg-white">
+            <button type="button"
+                    class="btn btn-link btn-sm text-danger p-0"
+                    tabindex="-1"
+                    title="Delete Row"
+                    (click)="removeGridRow(i)">
+              <i class="ri-delete-bin-line"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- EXCEL SUMMARY & DESKTOP ACTION BAR -->
+  <div class="row g-0 border border-top-0 bg-white">
+    <div class="col-md-7 p-2 d-flex flex-column justify-content-between border-end">
+      <div>
+        <small class="text-muted fst-italic">
+          Tip: Yellow cells are editable. Press <strong>Enter</strong> to move across cells — extra rows append automatically as you fill the sheet.
+        </small>
+      </div>
+
+      <!-- DESKTOP FLAT ACTION BUTTONS -->
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <button type="button"
+                class="desktop-action-btn btn-save-sale"
+                (click)="save()"
+                [disabled]="isSubmitting">
+          <i class="ri-save-3-line me-1"></i>
+          {{ isSubmitting ? 'Processing...' : (isUpdate ? 'Update Sale' : 'Save Sale') }}
+        </button>
+
+        <button type="button"
+                class="desktop-action-btn btn-clear-form"
+                (click)="clearAllForm()"
+                [disabled]="isSubmitting">
+          <i class="ri-refresh-line me-1"></i>
+          Clear Form
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT-ALIGNED TOTALS BLOCK -->
+    <div class="col-md-5">
+      <table class="table table-bordered excel-summary-table mb-0">
+        <tbody>
+          <tr>
+            <td class="excel-summary-label text-end">Sub-Total (Before Disc):</td>
+            <td class="excel-summary-val text-end">{{ subTotalBeforeDiscount | number:'1.2-2' }}</td>
+          </tr>
+          <tr>
+            <td class="excel-summary-label text-end">Total Discount:</td>
+            <td class="excel-summary-val text-end text-danger">- {{ totalDiscountAmount | number:'1.2-2' }}</td>
+          </tr>
+          <tr>
+            <td class="excel-grand-label text-end">GRAND TOTAL:</td>
+            <td class="excel-grand-val text-end">{{ grandTotal | number:'1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- LEFT OFFCANVAS FOR PRODUCT SELECTION -->
+<div class="offcanvas-backdrop fade show" *ngIf="isProductCanvasOpen" (click)="closeProductCanvas()"></div>
+
+<div class="offcanvas offcanvas-start product-select-canvas"
+     [class.show]="isProductCanvasOpen"
+     [style.visibility]="isProductCanvasOpen ? 'visible' : 'hidden'"
+     tabindex="-1">
+  <div class="offcanvas-header bg-navy text-white py-3">
+    <h5 class="offcanvas-title mb-0">Select Product (Row #{{ activeRowIndex + 1 }})</h5>
+    <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="closeProductCanvas()"></button>
+  </div>
+
+  <div class="offcanvas-body d-flex flex-column p-0">
+    <div class="p-3 border-bottom bg-light">
+      <input type="text"
+             #productSearchInput
+             class="form-control"
+             placeholder="Search product name or pack..."
+             [(ngModel)]="productSearchText"
+             (ngModelChange)="onProductSearchChange()"
+             (keydown)="onProductKeyDown($event)">
+    </div>
+
+    <div class="list-group list-group-flush flex-grow-1 overflow-auto">
+      <button type="button"
+              #productItemBtn
+              *ngFor="let item of filteredProducts; let idx = index"
+              class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3"
+              [class.active]="idx === highlightedProductIndex"
+              (mouseenter)="highlightedProductIndex = idx"
+              (click)="selectProductFromCanvas(item)">
+        <div>
+          <div class="fw-semibold">{{ item.productName }}</div>
+          <small [class.text-white-50]="idx === highlightedProductIndex"
+                 [class.text-muted]="idx !== highlightedProductIndex">
+            Pack: {{ item.pack }}
+          </small>
+        </div>
+        <div class="text-end">
+          <div class="fw-bold">Net: {{ item.retail_Net }}</div>
+          <small [class.text-white-50]="idx === highlightedProductIndex"
+                 [class.text-muted]="idx !== highlightedProductIndex">
+            Retail: {{ item.retailPrize }}
+          </small>
+        </div>
+      </button>
+
+      <div *ngIf="filteredProducts.length === 0" class="text-center text-muted py-5">
+        No matching products found.
+      </div>
+    </div>
+  </div>
+</div>

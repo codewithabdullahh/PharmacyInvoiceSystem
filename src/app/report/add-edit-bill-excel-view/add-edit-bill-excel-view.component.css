@@ -1,0 +1,202 @@
+/* Excel Desktop POS Styling */
+.pos-excel-wrapper {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 13px;
+  border: 1px solid #8ea9db;
+  background-color: #ffffff;
+}
+
+.pos-banner {
+  background-color: #16488c;
+  color: #ffffff;
+  border-bottom: 1px solid #0f3568;
+}
+
+/* Metadata & Grid Tables */
+.excel-meta-table,
+.excel-grid-table,
+.excel-summary-table {
+  border-collapse: collapse;
+  margin-bottom: 0;
+}
+
+  .excel-meta-table td,
+  .excel-grid-table th,
+  .excel-grid-table td,
+  .excel-summary-table td {
+    border: 1px solid #9eb6d4 !important;
+    padding: 2px 6px !important;
+    vertical-align: middle;
+    border-radius: 0 !important;
+  }
+
+.excel-label {
+  background-color: #d9e8fb;
+  font-weight: 600;
+  color: #1b2a4a;
+  white-space: nowrap;
+}
+
+/* Excel Grid Header */
+.excel-grid-table thead th {
+  background-color: #16488c;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 6px 4px !important;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.excel-grid-container {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.excel-row-num {
+  background-color: #e9edf4;
+  color: #333;
+  user-select: none;
+}
+
+/* Editable Yellow Cells vs Read-Only Cells */
+.excel-input-cell {
+  background-color: #fffde7 !important;
+  padding: 0 !important;
+  position: relative;
+}
+
+  .excel-input-cell:focus-within {
+    background-color: #fff9c4 !important;
+    outline: 2px solid #1a73e8;
+    outline-offset: -2px;
+    z-index: 1;
+  }
+
+.excel-readonly-cell {
+  background-color: #f4f7fa !important;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+
+.excel-cell-input {
+  width: 100%;
+  height: 30px;
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  font-size: 13px;
+  color: #000000;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+
+  .excel-cell-input:disabled {
+    background-color: #eef2f7;
+    color: #495057;
+  }
+
+  /* Remove number input arrows for cleaner spreadsheet look */
+  .excel-cell-input[type="number"]::-webkit-inner-spin-button,
+  .excel-cell-input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+/* Validation highlight */
+.cell-invalid {
+  background-color: #fdecea !important;
+  outline: 2px solid #dc3545 !important;
+  outline-offset: -2px;
+}
+
+/* Compact ng-select inside Excel cell */
+::ng-deep .excel-ng-select .ng-select-container {
+  min-height: 30px !important;
+  height: 30px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 13px;
+}
+
+::ng-deep .excel-ng-select .ng-value-container {
+  padding-left: 6px !important;
+}
+
+::ng-deep .excel-ng-select .ng-input {
+  top: 3px !important;
+}
+
+/* Right Summary Block */
+.excel-summary-label {
+  background-color: #d9e8fb;
+  font-weight: 600;
+  width: 60%;
+}
+
+.excel-summary-val {
+  background-color: #ffffff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.excel-grand-label {
+  background-color: #16488c !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 6px 8px !important;
+}
+
+.excel-grand-val {
+  background-color: #fff176 !important;
+  color: #000000 !important;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 6px 8px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Desktop Rectangular Action Buttons */
+.desktop-action-btn {
+  border: 1px solid #1b2a4a;
+  border-radius: 0;
+  padding: 8px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+  .desktop-action-btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .desktop-action-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+.btn-save-sale {
+  background-color: #2e7d32;
+}
+
+.btn-clear-form {
+  background-color: #d32f2f;
+}
+
+/* Offcanvas Styles */
+.product-select-canvas {
+  width: 420px !important;
+  max-width: 90vw;
+  z-index: 1055;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+}
+
+.offcanvas-backdrop {
+  z-index: 1050;
+}

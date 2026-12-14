@@ -450,4 +450,248 @@ export class ViewBillComponent {
       iframe.contentWindow?.print();
     }, 150);
   }
+  // 1. Add this property right below `isDownloading`
+  isThermalDownloading: boolean = false;
+
+  // 2. Add these Thermal Receipt methods inside ViewBillComponent
+  private getThermalStyles(): string {
+    return `
+    @page { size: 80mm auto; margin: 0mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body {
+      margin: 0;
+      padding: 0;
+      width: 80mm;
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+    .thermal-sheet {
+      width: 80mm;
+      padding: 4mm 3.5mm 6mm 3.5mm;
+      background: #ffffff;
+    }
+    .t-center { text-align: center; }
+    .t-right { text-align: right; }
+    .t-left { text-align: left; }
+    .t-bold { font-weight: 700; }
+    .t-title { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; margin: 0; }
+    .t-sub { font-size: 9.5px; font-weight: 600; margin: 1px 0 4px 0; }
+    .t-badge {
+      display: inline-block;
+      border: 1px solid #000;
+      padding: 1px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      margin: 2px 0 4px 0;
+    }
+    .t-dash { border-top: 1px dashed #000; margin: 5px 0; }
+    .t-solid { border-top: 1.5px solid #000; margin: 5px 0; }
+    .t-meta { font-size: 10px; line-height: 1.4; }
+    .t-meta-row { display: flex; justify-content: space-between; gap: 4px; }
+    .t-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .t-table th {
+      font-size: 9.5px;
+      font-weight: 700;
+      border-top: 1px solid #000;
+      border-bottom: 1px solid #000;
+      padding: 3px 2px;
+      white-space: nowrap;
+    }
+    .t-table td {
+      font-size: 10px;
+      padding: 3.5px 2px;
+      border-bottom: 1px dashed #94a3b8;
+      vertical-align: top;
+    }
+    .prod-name { font-weight: 700; font-size: 10.5px; word-break: break-word; }
+    .prod-sub { font-size: 9px; color: #333; }
+    .t-totals { margin-top: 5px; font-size: 10.5px; }
+    .t-tot-row { display: flex; justify-content: space-between; padding: 2px 0; }
+    .t-grand {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      border-top: 1.5px solid #000;
+      border-bottom: 1.5px solid #000;
+      padding: 4px 0;
+      margin-top: 3px;
+    }
+    .t-terms { font-size: 9px; margin-top: 6px; line-height: 1.3; }
+    .t-terms ul { padding-left: 13px; margin: 2px 0 0 0; }
+    .t-sig { margin-top: 18px; display: flex; justify-content: space-between; font-size: 9px; font-weight: 600; }
+    .t-sig div { width: 45%; border-top: 1px solid #000; text-align: center; padding-top: 2px; }
+    .t-footer { text-align: center; font-size: 9.5px; font-weight: 600; margin-top: 8px; }
+  `;
+  }
+
+  private buildThermalHtml(): string {
+    const items = this.reportDataRespone;
+    const first = items[0];
+
+    const esc = (v: any) =>
+      v == null ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const fmtNum = (n: any) =>
+      (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtDate = (d: any) => {
+      if (!d) return '';
+      const dt = new Date(d);
+      return isNaN(dt.getTime())
+        ? String(d)
+        : `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+    };
+
+    const rowsHtml = items.map((r, idx) => `
+    <tr>
+      <td class="t-left">
+        <div class="prod-name">${idx + 1}. ${esc(r.productName)}</div>
+        <div class="prod-sub">
+          ${esc(r.companyName)}${r.pack ? ' | ' + esc(r.pack) : ''} | Net: ${fmtNum(r.retail_Net)}${r.discount ? ' | Disc: ' + r.discount + '%' : ''}
+        </div>
+      </td>
+      <td class="t-center t-bold">${r.quantity ?? 0}${r.bonus ? '+' + r.bonus : ''}</td>
+      <td class="t-right t-bold">${fmtNum(r.amount)}</td>
+    </tr>
+  `).join('');
+
+    return `
+    <div class="thermal-sheet" id="thermalSheetContent">
+      <div class="t-center">
+        <h1 class="t-title">S.A TRADERS</h1>
+        <div class="t-sub">WHOLESALER OF HERBAL MEDICINE</div>
+        <div class="t-sub">Mobile: 0335-4651405</div>
+        <div class="t-badge">SALES INVOICE</div>
+      </div>
+
+      <div class="t-dash"></div>
+
+      <div class="t-meta">
+        <div class="t-meta-row">
+          <span><b>Date:</b> ${fmtDate(first?.createdOn)}</span>
+          <span><b>By:</b> Azeem</span>
+        </div>
+        <div><b>Code:</b> ${esc(first?.customerCode)}</div>
+        <div><b>Customer:</b> ${esc(first?.customerName)}</div>
+        ${first?.customerAddress ? `<div><b>Addr:</b> ${esc(first?.customerAddress)}</div>` : ''}
+      </div>
+
+      <table class="t-table">
+        <thead>
+          <tr>
+            <th class="t-left">Item / Details</th>
+            <th class="t-center">Qty+B</th>
+            <th class="t-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+
+      <div class="t-totals">
+        <div class="t-tot-row">
+          <span>Total Items:</span>
+          <span class="t-bold">${items.length}</span>
+        </div>
+        <div class="t-tot-row">
+          <span>Total Qty / Bonus:</span>
+          <span class="t-bold">${this.totalQuantity} + ${this.totalBonus}</span>
+        </div>
+        <div class="t-grand">
+          <span>GRAND TOTAL (PKR)</span>
+          <span>${fmtNum(this.grandTotal)}</span>
+        </div>
+      </div>
+
+      <div class="t-terms">
+        <b>Terms & Notes:</b>
+        <ul>
+          <li>Goods once sold will not be taken back or exchanged without prior approval.</li>
+          <li>Please check stock, batch & expiry on delivery.</li>
+        </ul>
+      </div>
+
+      <div class="t-sig">
+        <div>Customer Sign</div>
+        <div>S.A Traders</div>
+      </div>
+
+      <div class="t-footer">Thank you for your business!</div>
+    </div>
+  `;
+  }
+
+  printThermal(): void {
+    if (this.reportDataRespone.length === 0) return;
+
+    const existing = document.getElementById('thermalPrintIframe');
+    if (existing) existing.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'thermalPrintIframe';
+    iframe.style.position = 'fixed';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (!doc) return;
+
+    doc.open();
+    doc.write(`<!DOCTYPE html><html><head><title></title><style>${this.getThermalStyles()}</style></head><body>${this.buildThermalHtml()}</body></html>`);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+    }, 150);
+  }
+
+  async downloadThermalPDF(): Promise<void> {
+    if (this.reportDataRespone.length === 0) return;
+    this.isThermalDownloading = true;
+
+    const host = document.createElement('div');
+    host.style.position = 'fixed';
+    host.style.left = '-9999px';
+    host.style.top = '0';
+    host.style.width = '80mm';
+    host.innerHTML = `<style>${this.getThermalStyles()}</style>${this.buildThermalHtml()}`;
+    document.body.appendChild(host);
+
+    try {
+      const sheet = host.querySelector('#thermalSheetContent') as HTMLElement;
+      const canvas = await html2canvas(sheet, {
+        scale: 2.5,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false
+      });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const pdfWidthMm = 80;
+      const pdfHeightMm = (canvas.height * pdfWidthMm) / canvas.width;
+
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: [pdfWidthMm, pdfHeightMm]
+      });
+
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidthMm, pdfHeightMm);
+
+      const customerName = this.reportDataRespone[0]?.customerName || 'Invoice';
+      pdf.save(`${customerName.replace(/\s+/g, '_')}_Thermal_Receipt.pdf`);
+
+      canvas.width = 0;
+      canvas.height = 0;
+    } finally {
+      host.remove();
+      this.isThermalDownloading = false;
+    }
+  }
 }

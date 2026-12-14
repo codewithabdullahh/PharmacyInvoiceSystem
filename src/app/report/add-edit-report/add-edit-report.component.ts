@@ -82,7 +82,7 @@ export class AddEditReportComponent {
       const reportId = params.get('reportId');
       const customerId = params.get('customerId');
 
-      if (reportId && reportId !== '') {
+      if (reportId && reportId !== '' && reportId !== 'null') {
         this.reportService.getEditReportData(reportId, customerId).subscribe({
           next: (data: any) => {
             this.productSave = data.reportData;
